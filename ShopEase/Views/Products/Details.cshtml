@@ -1,0 +1,67 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    var isAdmin = User.IsInRole("Admin");
+    var (intro, specs) = ViewHelpers.ParseDescription(Model.Description);
+    var inStock = Model.StockQty > 0;
+}
+<section class="page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Home</a><span>/</span>
+        <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.CategoryID">@Model.Category.Name</a><span>/</span>
+        <span aria-current="page">@Model.Name</span>
+    </nav>
+
+    <div class="details">
+        <div class="gallery">
+            <button type="button" class="gallery-main" data-lightbox="@Model.Image()" aria-label="Enlarge image of @Model.Name">
+                <img src="@Model.Image()" alt="@Model.Name" />
+                <span class="zoom-hint">Click to enlarge</span>
+            </button>
+        </div>
+
+        <div class="details-info">
+            <span class="product-cat">@Model.Category.Name</span>
+            <h1>@Model.Name</h1>
+            <div class="details-price">
+                <span class="price price-xl">@Model.Price.Egp()</span>
+                <span class="@ViewHelpers.StockClass(Model.StockQty)">@ViewHelpers.StockLabel(Model.StockQty)</span>
+            </div>
+            @if (!string.IsNullOrEmpty(intro)) { <p class="lead">@intro</p> }
+
+            @if (isAdmin)
+            {
+                <p class="notice">You’re logged in as an admin. Use a customer account to shop.</p>
+            }
+            else if (inStock)
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="buy-box js-add-to-cart" id="buy-form">
+                    <input type="hidden" name="productId" value="@Model.ProductID" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                    <div class="stepper" data-stepper data-max="@Model.StockQty">
+                        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+                        <input type="number" name="quantity" value="1" min="1" max="@Model.StockQty" aria-label="Quantity" />
+                        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg" data-cart-add>Add to cart</button>
+                    <button type="submit" class="btn btn-dark btn-lg" asp-controller="Orders" asp-action="BuyNow">Place order</button>
+                </form>
+            }
+            else
+            {
+                <p class="notice notice-out">This product is out of stock right now.</p>
+            }
+
+            @if (specs.Count > 0)
+            {
+                <h2 class="h3">Specifications</h2>
+                <dl class="specs">
+                    @foreach (var (k, v) in specs)
+                    {
+                        <div><dt>@k</dt><dd>@v</dd></div>
+                    }
+                </dl>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,39 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Log in"; }
+<section class="auth">
+    <div class="auth-card">
+        <h1>Log in</h1>
+        <p class="muted">Customers and admins use the same form.</p>
+
+        @if (Model.Locked)
+        {
+            <div class="alert alert-error" role="alert">No attempts left. Try again in @Model.MinutesLocked minute(s).</div>
+        }
+        else if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-error" role="alert">
+                <div asp-validation-summary="All"></div>
+                @if (Model.AttemptsRemaining < Model.MaxAttempts)
+                {
+                    <div class="attempts">@Model.AttemptsRemaining of @Model.MaxAttempts attempts remaining.</div>
+                }
+            </div>
+        }
+
+        <form asp-action="Login" method="post" novalidate>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <label class="field">
+                <span>Email</span>
+                <input asp-for="Email" type="email" autocomplete="username" required disabled="@Model.Locked" />
+                <span class="field-error" asp-validation-for="Email"></span>
+            </label>
+            <label class="field">
+                <span>Password</span>
+                <input asp-for="Password" type="password" autocomplete="current-password" required disabled="@Model.Locked" />
+                <span class="field-error" asp-validation-for="Password"></span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" disabled="@Model.Locked">Log in</button>
+        </form>
+        <p class="auth-alt">New to ShopEase? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a></p>
+    </div>
+</section>

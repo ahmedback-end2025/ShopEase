@@ -1,0 +1,32 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Create account"; }
+<section class="auth">
+    <div class="auth-card">
+        <h1>Create your account</h1>
+        <p class="muted">It takes a minute. You’ll be logged in right after.</p>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-error" role="alert"><div asp-validation-summary="All"></div></div>
+        }
+
+        <form asp-action="Register" method="post" novalidate>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <label class="field">
+                <span>Full name</span>
+                <input asp-for="FullName" autocomplete="name" required maxlength="100" />
+            </label>
+            <label class="field">
+                <span>Email</span>
+                <input asp-for="Email" type="email" autocomplete="email" required />
+            </label>
+            <label class="field">
+                <span>Password</span>
+                <input asp-for="Password" type="password" autocomplete="new-password" required minlength="8" data-password />
+                <small class="hint" data-password-hint>At least 8 characters, with a letter and a digit.</small>
+            </label>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Create account</button>
+        </form>
+        <p class="auth-alt">Already have an account? <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a></p>
+    </div>
+</section>

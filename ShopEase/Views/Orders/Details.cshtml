@@ -1,0 +1,74 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order #{Model.OrderID}";
+    var steps = OrderStatus.Timeline;
+    var currentIndex = Array.IndexOf(steps, Model.Status);
+    var off = Model.Status == OrderStatus.Cancelled || Model.Status == OrderStatus.ReturnRequested;
+}
+<section class="page">
+    <nav class="breadcrumb"><a asp-action="Index">My orders</a><span>/</span><span aria-current="page">Order #@Model.OrderID</span></nav>
+    <div class="page-head row">
+        <div><h1>Order #@Model.OrderID</h1><p class="muted">Placed @Model.OrderDate.ToLocalTime().ToString("d MMM yyyy, HH:mm")</p></div>
+        <span class="@ViewHelpers.StatusClass(Model.Status) pill-lg">@Model.Status</span>
+    </div>
+
+    @if (off)
+    {
+        <div class="alert @(Model.Status == OrderStatus.Cancelled ? "alert-error" : "alert-info")">
+            @(Model.Status == OrderStatus.Cancelled ? "This order was cancelled and the items went back into stock." : "A return was requested for this order.")
+        </div>
+    }
+    else
+    {
+        <ol class="timeline" aria-label="Order progress">
+            @for (var i = 0; i < steps.Length; i++)
+            {
+                <li class="@(i < currentIndex ? "done" : i == currentIndex ? "current" : "")"><span class="dot"></span><span class="label">@steps[i]</span></li>
+            }
+        </ol>
+    }
+
+    <div class="order-detail-grid">
+        <div class="panel">
+            <h2 class="h3">Items</h2>
+            <ul class="mini-items large">
+                @foreach (var i in Model.Items)
+                {
+                    <li>
+                        <img src="@i.Product.Image()" alt="" />
+                        <span><a asp-controller="Products" asp-action="Details" asp-route-id="@i.ProductID">@i.Product.Name</a> <small class="muted">@i.UnitPrice.Egp() × @i.Quantity</small></span>
+                        <span>@i.GetSubtotal().Egp()</span>
+                    </li>
+                }
+            </ul>
+        </div>
+        <aside class="summary">
+            <h2>Summary</h2>
+            <dl class="summary-rows">
+                <div><dt>Subtotal</dt><dd>@Model.ItemsSubtotal.Egp()</dd></div>
+                @if (Model.DiscountAmount > 0) { <div><dt>Discount @(Model.AppliedPromoCode is null ? "" : $"({Model.AppliedPromoCode})")</dt><dd class="text-ok">−@Model.DiscountAmount.Egp()</dd></div> }
+                <div><dt>Shipping</dt><dd>@Model.ShippingFee.Egp()</dd></div>
+                <div class="total"><dt>Total</dt><dd>@Model.TotalAmount.Egp()</dd></div>
+            </dl>
+            <p class="muted small">Delivery address<br /><span class="text-body">@Model.Address</span></p>
+            <p class="muted small">Payment<br /><span class="text-body">@Model.Payment?.Method@(Model.Payment?.CardLast4 is null ? "" : $" ending {Model.Payment.CardLast4}") · @Model.Payment?.Status</span></p>
+
+            @if (Model.Status == OrderStatus.Pending)
+            {
+                <form asp-action="Cancel" asp-route-id="@Model.OrderID" method="post" data-confirm="Cancel order #@Model.OrderID? The items go back into stock." data-confirm-title="Cancel this order?" data-confirm-ok="Cancel order">
+                    <button class="btn btn-danger-outline btn-block" type="submit">Cancel order</button>
+                </form>
+            }
+            else if (Model.Status == OrderStatus.Delivered)
+            {
+                <form asp-action="RequestReturn" asp-route-id="@Model.OrderID" method="post" data-confirm="Request a return for order #@Model.OrderID?" data-confirm-title="Request a return?" data-confirm-ok="Request return">
+                    <button class="btn btn-ghost btn-block" type="submit">Request a return</button>
+                </form>
+            }
+            else if (Model.Status is OrderStatus.Processing or OrderStatus.Shipped)
+            {
+                <p class="muted small">Only pending orders can be cancelled. You can request a return once the order is delivered.</p>
+            }
+        </aside>
+    </div>
+</section>

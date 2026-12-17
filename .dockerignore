@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/.vs/
+.git/
+.gitignore
+.env
+.env.example
+docker-compose*.yml
+**/appsettings.Development.json
+**/App_Data/outbox/
+README.md
+docs/

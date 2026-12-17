@@ -1,0 +1,46 @@
+@model ProductFormViewModel
+@{
+    var isEdit = Model.ProductID > 0;
+    ViewData["Title"] = isEdit ? "Edit product" : "Add product";
+}
+<div class="admin-head"><a class="link" href="/Admin/Products">Back to products</a><h1>@ViewData["Title"]</h1></div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="panel form-panel" novalidate>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-error" role="alert"><div asp-validation-summary="All"></div></div>
+    }
+    <input type="hidden" asp-for="ProductID" />
+
+    <label class="field"><span>Product name</span><input asp-for="Name" maxlength="150" required /></label>
+
+    <label class="field"><span>Category</span>
+        <select asp-for="CategoryID" required>
+            <option value="0">Choose a category</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.CategoryID" selected="@(c.CategoryID == Model.CategoryID)">@c.Name</option>
+            }
+        </select>
+    </label>
+
+    <div class="field-row">
+        <label class="field"><span>Price (EGP)</span><input asp-for="Price" type="number" step="0.01" min="0.01" required /></label>
+        @if (!isEdit)
+        {
+            <label class="field"><span>Stock quantity</span><input asp-for="StockQty" type="number" min="0" required /></label>
+        }
+    </div>
+
+    <label class="field"><span>Image URL</span><input asp-for="ImageURL" placeholder="https://… or /img/products/name.svg" /><small class="hint">Leave empty to use the default placeholder image.</small></label>
+
+    <label class="field"><span>Description and specifications</span>
+        <textarea asp-for="Description" rows="6" maxlength="2000"></textarea>
+        <small class="hint">First lines are the description. Lines written as “Label: value” appear in the Specifications table.</small>
+    </label>
+
+    <div class="button-row">
+        <button class="btn btn-primary" type="submit">@(isEdit ? "Save changes" : "Add product")</button>
+        <a class="btn btn-ghost" href="/Admin/Products">Cancel</a>
+    </div>
+</form>

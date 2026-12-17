@@ -1,0 +1,17 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="admin-head"><h1>Dashboard</h1><p class="muted">Welcome back, @User.Identity!.Name.</p></div>
+
+<div class="stat-grid">
+    <a class="stat" href="/Admin/Products"><span class="stat-num">@Model.Products</span><span>Products</span></a>
+    <a class="stat" href="/Admin/Categories"><span class="stat-num">@Model.Categories</span><span>Categories</span></a>
+    <a class="stat" href="/Admin/Orders"><span class="stat-num">@Model.Orders</span><span>Orders</span></a>
+    <a class="stat @(Model.PendingOrders > 0 ? "stat-attn" : "")" href="/Admin/Orders"><span class="stat-num">@Model.PendingOrders</span><span>Pending orders</span></a>
+    <a class="stat @(Model.OutOfStock > 0 ? "stat-attn" : "")" href="/Admin/Products"><span class="stat-num">@Model.OutOfStock</span><span>Out of stock</span></a>
+</div>
+
+<div class="quick-actions">
+    <a class="btn btn-primary" href="/Admin/Products/Create">Add a product</a>
+    <a class="btn btn-ghost" href="/Admin/Categories/Create">Add a category</a>
+    <a class="btn btn-ghost" href="/Admin/Orders">Update order status</a>
+</div>

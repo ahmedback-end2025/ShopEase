@@ -1,0 +1,12 @@
+# build output
+bin/
+obj/
+.vs/
+*.user
+*.suo
+# local-only secrets and data (never commit these)
+.env
+ShopEase/appsettings.Development.json
+ShopEase/App_Data/outbox/
+ShopEase/App_Data/*.db
+# NOTE: do NOT ignore ShopEase/Migrations/ — teammates and Docker need those files.

@@ -1,0 +1,22 @@
+@{
+    var code = ViewData["Code"] is int c ? c : 500;
+    ViewData["Title"] = code == 404 ? "Page not found" : "Something went wrong";
+}
+<section class="page narrow center">
+    @if (code == 404)
+    {
+        <h1>We couldn’t find that page</h1>
+        <p class="muted">The link may be old, or the item may have been removed.</p>
+    }
+    else if (code == 403)
+    {
+        <h1>You don’t have access to this page</h1>
+        <p class="muted">Log in with an account that can open it.</p>
+    }
+    else
+    {
+        <h1>Something went wrong</h1>
+        <p class="muted">Please try again in a moment.</p>
+    }
+    <a class="btn btn-primary" href="/">Back to the shop</a>
+</section>

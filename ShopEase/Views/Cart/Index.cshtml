@@ -1,0 +1,54 @@
+@model CartViewModel
+@{ ViewData["Title"] = "Your cart"; var items = Model.Cart.Items.OrderBy(i => i.ItemID).ToList(); }
+<section class="page" id="cart-page">
+    <div class="page-head"><h1>Your cart</h1></div>
+
+    <div class="empty @(items.Count == 0 ? "" : "hidden")" id="cart-empty">
+        <div class="empty-icon" aria-hidden="true">🛒</div>
+        <h3>Your cart is empty</h3>
+        <p class="muted">Add a few things and they’ll show up here.</p>
+        <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Start shopping</a>
+    </div>
+
+    <div class="cart-layout @(items.Count == 0 ? "hidden" : "")" id="cart-content">
+        <ul class="cart-list" id="cart-list">
+            @foreach (var item in items)
+            {
+                <li class="cart-item" data-item="@item.ItemID">
+                    <a class="cart-thumb" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID"><img src="@item.Product.Image()" alt="" /></a>
+                    <div class="cart-info">
+                        <a class="cart-name" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID">@item.Product.Name</a>
+                        <span class="muted">@item.Product.Price.Egp() each · @item.Product.StockQty in stock</span>
+                        <button type="button" class="link link-danger" data-remove="@item.ItemID">Remove</button>
+                    </div>
+                    <div class="stepper" data-cart-stepper data-item="@item.ItemID" data-max="@item.Product.StockQty">
+                        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+                        <input type="number" value="@item.Quantity" min="1" max="@item.Product.StockQty" aria-label="Quantity of @item.Product.Name" />
+                        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+                    </div>
+                    <div class="cart-line price" data-line="@item.ItemID">@item.GetSubtotal().Egp()</div>
+                </li>
+            }
+        </ul>
+
+        <aside class="summary" aria-label="Order summary">
+            <h2>Summary</h2>
+            <dl class="summary-rows">
+                <div><dt>Subtotal</dt><dd data-sum="subtotal">@Model.Totals.Subtotal.Egp()</dd></div>
+                <div class="@(Model.Totals.Discount > 0 ? "" : "hidden")" data-discount-row><dt>Discount <span class="tag" data-coupon-tag>@Model.Totals.PromoCode</span></dt><dd class="text-ok" data-sum="discount">−@Model.Totals.Discount.Egp()</dd></div>
+                <div><dt>Shipping</dt><dd data-sum="shipping">@Model.Totals.Shipping.Egp()</dd></div>
+                <div class="total"><dt>Total</dt><dd data-sum="total">@Model.Totals.Total.Egp()</dd></div>
+            </dl>
+
+            <form class="coupon" id="coupon-form" autocomplete="off">
+                <label for="coupon-code" class="sr-only">Coupon code</label>
+                <input id="coupon-code" name="code" placeholder="Coupon code" value="@Model.CouponCode" />
+                <button class="btn btn-ghost" type="submit">Apply</button>
+            </form>
+            <p class="coupon-msg" id="coupon-msg" role="status"></p>
+
+            <a class="btn btn-primary btn-block btn-lg" asp-controller="Orders" asp-action="Checkout">Proceed to checkout</a>
+            <a class="link center-link" asp-controller="Products" asp-action="Index">Continue shopping</a>
+        </aside>
+    </div>
+</section>

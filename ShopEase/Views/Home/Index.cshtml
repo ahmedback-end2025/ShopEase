@@ -1,0 +1,72 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Shop"; }
+
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-copy">
+            <h1>Shop what’s worth having.</h1>
+            <p>Browse by category, search by name, and check out in a few clicks. Your cart is waiting wherever you left it.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-lg" asp-controller="Products" asp-action="Index">Browse all products</a>
+                <a class="btn btn-ghost-light btn-lg" asp-controller="Categories" asp-action="Index">See categories</a>
+            </div>
+        </div>
+        @if (Model.Featured.Count > 0)
+        {
+            <div class="fan" aria-label="Featured products">
+                @for (var i = 0; i < Model.Featured.Count; i++)
+                {
+                    var p = Model.Featured[i];
+                    <a class="fan-card fan-@i" asp-controller="Products" asp-action="Details" asp-route-id="@p.ProductID">
+                        <img src="@p.Image()" alt="" />
+                        <span class="fan-name">@p.Name</span>
+                        <span class="fan-price">@p.Price.Egp()</span>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@if (Model.Promos.Count > 0)
+{
+    <section class="page promo-row">
+        @foreach (var promo in Model.Promos.Take(2))
+        {
+            <div class="promo">
+                <div>
+                    <strong>@(promo.DiscountPercent > 0 ? $"{promo.DiscountPercent:0.##}% off your order" : $"{promo.DiscountAmount.Egp()} off your order")</strong>
+                    <span>Valid until @promo.ExpiryDate.ToString("d MMM yyyy")</span>
+                </div>
+                <code class="promo-code" data-copy="@promo.Code" title="Click to copy">@promo.Code</code>
+            </div>
+        }
+    </section>
+}
+
+<section class="page">
+    <div class="section-head">
+        <h2>Featured categories</h2>
+        <a class="link" asp-controller="Categories" asp-action="Index">All categories</a>
+    </div>
+    <div class="category-grid">
+        @foreach (var c in Model.Categories)
+        {
+            <a class="category-card" asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID">
+                <span class="category-icon" aria-hidden="true">@ViewHelpers.CategoryIcon(c.Category.Name)</span>
+                <span class="category-name">@c.Category.Name</span>
+                <span class="category-count">@c.ProductCount @(c.ProductCount == 1 ? "product" : "products")</span>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="page">
+    <div class="section-head">
+        <h2>Latest products</h2>
+        <a class="link" asp-controller="Products" asp-action="Index">View all</a>
+    </div>
+    <div class="product-grid">
+        @foreach (var p in Model.Latest) { <partial name="_ProductCard" model="p" /> }
+    </div>
+</section>

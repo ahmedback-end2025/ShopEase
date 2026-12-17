@@ -1,0 +1,80 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var items = Model.Cart!.Items.OrderBy(i => i.ItemID).ToList();
+    var isCard = Model.PaymentMethod == PaymentMethod.Card;
+}
+<section class="page">
+    <div class="page-head"><h1>Checkout</h1></div>
+
+    <form asp-action="Checkout" method="post" class="checkout-layout" id="checkout-form" novalidate>
+        <div class="checkout-main">
+            @if (ViewData.ModelState.Values.Any(v => v.Errors.Count > 0))
+            {
+                <div class="alert alert-error" role="alert"><div asp-validation-summary="All"></div></div>
+            }
+
+            <fieldset class="panel">
+                <legend>Delivery address</legend>
+                <label class="field">
+                    <span class="sr-only">Delivery address</span>
+                    <textarea asp-for="Address" rows="3" maxlength="300" placeholder="Street, building, city" required></textarea>
+                </label>
+            </fieldset>
+
+            <fieldset class="panel">
+                <legend>Payment method</legend>
+                <div class="choice-row">
+                    <label class="choice">
+                        <input type="radio" name="PaymentMethod" value="@PaymentMethod.Card" checked="@isCard" data-pay-method />
+                        <span><strong>Online card</strong><small>Pay now, securely</small></span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="PaymentMethod" value="@PaymentMethod.CashOnDelivery" checked="@(!isCard)" data-pay-method />
+                        <span><strong>Cash on delivery</strong><small>Pay when it arrives</small></span>
+                    </label>
+                </div>
+
+                <div class="card-fields @(isCard ? "" : "hidden")" id="card-fields">
+                    <label class="field">
+                        <span>Name on card</span>
+                        <input asp-for="CardHolder" autocomplete="cc-name" />
+                    </label>
+                    <label class="field">
+                        <span>Card number</span>
+                        <input asp-for="CardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23" data-card-number />
+                    </label>
+                    <p class="hint">Demo payment gateway: 4242 4242 4242 4242 is approved, 4000 0000 0000 0002 is declined.</p>
+                </div>
+            </fieldset>
+
+            <fieldset class="panel">
+                <legend>Promo code</legend>
+                <div class="coupon">
+                    <input asp-for="PromoCode" placeholder="Have a promo code?" autocomplete="off" id="promo-input" />
+                    <button type="button" class="btn btn-ghost" id="promo-apply">Apply</button>
+                </div>
+                <p class="coupon-msg" id="promo-msg" role="status"></p>
+                <span class="field-error" asp-validation-for="PromoCode"></span>
+            </fieldset>
+        </div>
+
+        <aside class="summary" aria-label="Order summary">
+            <h2>Order summary</h2>
+            <ul class="mini-items">
+                @foreach (var item in items)
+                {
+                    <li><img src="@item.Product.Image()" alt="" /><span>@item.Product.Name <small class="muted">× @item.Quantity</small></span><span>@item.GetSubtotal().Egp()</span></li>
+                }
+            </ul>
+            <dl class="summary-rows">
+                <div><dt>Subtotal</dt><dd data-sum="subtotal">@Model.Totals.Subtotal.Egp()</dd></div>
+                <div class="@(Model.Totals.Discount > 0 ? "" : "hidden")" data-discount-row><dt>Discount <span class="tag" data-coupon-tag>@Model.Totals.PromoCode</span></dt><dd class="text-ok" data-sum="discount">−@Model.Totals.Discount.Egp()</dd></div>
+                <div><dt>Shipping</dt><dd data-sum="shipping">@Model.Totals.Shipping.Egp()</dd></div>
+                <div class="total"><dt>Total</dt><dd data-sum="total">@Model.Totals.Total.Egp()</dd></div>
+            </dl>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" data-busy-text="Placing order…">Confirm order</button>
+            <a class="link center-link" asp-controller="Cart" asp-action="Index">Back to cart</a>
+        </aside>
+    </form>
+</section>

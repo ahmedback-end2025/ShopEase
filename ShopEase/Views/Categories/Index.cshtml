@@ -1,0 +1,25 @@
+@model List<CategoryCard>
+@{ ViewData["Title"] = "Categories"; }
+<section class="page">
+    <div class="page-head">
+        <h1>Categories</h1>
+        <p class="muted">Pick a category to see what’s inside. Product counts are always up to date.</p>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty"><h3>No categories yet</h3><p class="muted">Check back soon.</p></div>
+    }
+    else
+    {
+        <div class="category-grid large">
+            @foreach (var c in Model)
+            {
+                <a class="category-card" asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID">
+                    <span class="category-icon" aria-hidden="true">@ViewHelpers.CategoryIcon(c.Category.Name)</span>
+                    <span class="category-name">@c.Category.Name</span>
+                    <span class="category-count">@c.ProductCount @(c.ProductCount == 1 ? "product" : "products")</span>
+                </a>
+            }
+        </div>
+    }
+</section>

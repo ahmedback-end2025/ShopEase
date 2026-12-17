@@ -1,0 +1,28 @@
+@model Product
+@{
+    var isAdmin = User.IsInRole("Admin");
+    var back = Context.Request.Path + Context.Request.QueryString;
+}
+<article class="product-card">
+    <a class="product-media" asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductID" tabindex="-1" aria-hidden="true">
+        <img src="@Model.Image()" alt="" loading="lazy" />
+        @if (Model.StockQty <= 0) { <span class="media-flag">Sold out</span> }
+    </a>
+    <div class="product-body">
+        <span class="product-cat">@Model.Category?.Name</span>
+        <h3 class="product-name"><a asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductID">@Model.Name</a></h3>
+        <div class="product-meta">
+            <span class="price">@Model.Price.Egp()</span>
+            <span class="@ViewHelpers.StockClass(Model.StockQty)">@ViewHelpers.StockLabel(Model.StockQty)</span>
+        </div>
+        @if (!isAdmin)
+        {
+            <form asp-controller="Cart" asp-action="Add" method="post" class="js-add-to-cart">
+                <input type="hidden" name="productId" value="@Model.ProductID" />
+                <input type="hidden" name="quantity" value="1" />
+                <input type="hidden" name="returnUrl" value="@back" />
+                <button type="submit" class="btn btn-primary btn-block" data-cart-add disabled="@(Model.StockQty <= 0)">@(Model.StockQty <= 0 ? "Out of stock" : "Add to cart")</button>
+            </form>
+        }
+    </div>
+</article>

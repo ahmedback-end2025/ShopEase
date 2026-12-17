@@ -1,0 +1,47 @@
+# Run the whole project:   docker compose up --build
+# All values come from the .env file next to this file (copy .env.example to .env).
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64            # needed on Apple Silicon Macs (runs through emulation)
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in the .env file}
+    ports:
+      - "${DB_PORT:-14330}:1433"     # host port 14330 so it never clashes with a SQL Server already on 1433
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    environment:
+      ConnectionStrings__Default: "Server=db,1433;Database=${DB_NAME:-ShopEaseDb};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True"
+      Hosting__UseHttpsRedirection: "false"
+      DataProtection__KeysPath: /app/keys
+      Store__ShippingFee: ${SHIPPING_FEE:-50}
+      Email__ConfirmationKey: ${EMAIL_CONFIRMATION_KEY:?Set EMAIL_CONFIRMATION_KEY in the .env file}
+      Seed__AdminName: ${SEED_ADMIN_NAME:-Store Admin}
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:?Set SEED_ADMIN_EMAIL in the .env file}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:?Set SEED_ADMIN_PASSWORD in the .env file}
+    volumes:
+      - dpkeys:/app/keys
+      - outbox:/app/App_Data/outbox
+
+volumes:
+  sqldata:
+  dpkeys:
+  outbox:
