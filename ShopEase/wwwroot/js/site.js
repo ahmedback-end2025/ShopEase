@@ -81,7 +81,7 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Adding…'; }
     var data = {};
     $$('input[name]', form).forEach(function (i) { data[i.name] = i.value; });
-    var url = (submitter && submitter.formAction) || form.action;
+      var url = (submitter && submitter.getAttribute('formaction')) || form.action;
     post(url, data).then(function (res) {
       if (res.requiresLogin) { toast(res.message, 'info'); setTimeout(function () { window.location.href = res.loginUrl; }, 900); return; }
       if (res.success) {
