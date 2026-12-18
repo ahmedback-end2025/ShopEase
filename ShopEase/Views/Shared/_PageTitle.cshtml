@@ -1,0 +1,18 @@
+@{
+    var heading = ViewData["Heading"] as string ?? ViewData["Title"] as string ?? "";
+    var parentName = ViewData["ParentName"] as string;
+    var parentUrl = ViewData["ParentUrl"] as string;
+    var crumb = ViewData["Crumb"] as string ?? heading;
+}
+<div class="page-title light-background">
+  <div class="container d-lg-flex justify-content-between align-items-center">
+    <h1 class="mb-2 mb-lg-0">@heading</h1>
+    <nav class="breadcrumbs">
+      <ol>
+        <li><a href="/">Home</a></li>
+        @if (!string.IsNullOrEmpty(parentName)) { <li><a href="@parentUrl">@parentName</a></li> }
+        <li class="current">@crumb</li>
+      </ol>
+    </nav>
+  </div>
+</div>

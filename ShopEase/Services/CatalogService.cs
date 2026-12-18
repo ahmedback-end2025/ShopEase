@@ -11,16 +11,21 @@ public class CatalogService
     private readonly ShopEaseDbContext _db;
     public CatalogService(ShopEaseDbContext db) => _db = db;
 
-    /// <summary>Categories with real-time product counts.</summary>
+    /// <summary>Categories with real-time product counts (and the picture of their first product).</summary>
     public async Task<List<CategoryCard>> GetCategoryCardsAsync()
     {
         var categories = await _db.Categories.AsNoTracking().OrderBy(c => c.Name).ToListAsync();
-        var counts = await _db.Products.GroupBy(p => p.CategoryID)
-            .Select(g => new { CategoryID = g.Key, Count = g.Count() }).ToListAsync();
-        return categories.Select(c => new CategoryCard
+        var products = await _db.Products.AsNoTracking().OrderBy(p => p.ProductID)
+            .Select(p => new { p.CategoryID, p.ImageURL }).ToListAsync();
+        return categories.Select(c =>
         {
-            Category = c,
-            ProductCount = counts.FirstOrDefault(x => x.CategoryID == c.CategoryID)?.Count ?? 0
+            var inCategory = products.Where(p => p.CategoryID == c.CategoryID).ToList();
+            return new CategoryCard
+            {
+                Category = c,
+                ProductCount = inCategory.Count,
+                ImageUrl = inCategory.Select(p => p.ImageURL).FirstOrDefault(i => !string.IsNullOrWhiteSpace(i))
+            };
         }).ToList();
     }
 

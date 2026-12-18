@@ -1,39 +1,51 @@
 @model LoginViewModel
-@{ ViewData["Title"] = "Log in"; }
-<section class="auth">
-    <div class="auth-card">
-        <h1>Log in</h1>
-        <p class="muted">Customers and admins use the same form.</p>
+@{
+    ViewData["Title"] = "Log in";
+    ViewData["Heading"] = "Login";
+}
+<partial name="_PageTitle" />
 
-        @if (Model.Locked)
-        {
-            <div class="alert alert-error" role="alert">No attempts left. Try again in @Model.MinutesLocked minute(s).</div>
-        }
-        else if (!ViewData.ModelState.IsValid)
-        {
-            <div class="alert alert-error" role="alert">
-                <div asp-validation-summary="All"></div>
-                @if (Model.AttemptsRemaining < Model.MaxAttempts)
-                {
-                    <div class="attempts">@Model.AttemptsRemaining of @Model.MaxAttempts attempts remaining.</div>
-                }
+<section id="login-register" class="login-register section">
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+    <div class="row justify-content-center">
+      <div class="col-lg-5">
+        <div class="login-register-wraper">
+          <ul class="nav nav-tabs nav-tabs-bordered justify-content-center mb-4">
+            <li class="nav-item"><a class="nav-link active" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a></li>
+            <li class="nav-item"><a class="nav-link" asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl"><i class="bi bi-person-plus me-1"></i>Register</a></li>
+          </ul>
+
+          @if (Model.Locked)
+          {
+            <div class="alert alert-danger" role="alert">No attempts left. Try again in @Model.MinutesLocked minute(s).</div>
+          }
+          else if (!ViewData.ModelState.IsValid)
+          {
+            <div class="alert alert-danger" role="alert">
+              <div asp-validation-summary="All"></div>
+              @if (Model.AttemptsRemaining < Model.MaxAttempts)
+              {
+                <div class="fw-semibold mt-1">@Model.AttemptsRemaining of @Model.MaxAttempts attempts remaining.</div>
+              }
             </div>
-        }
+          }
 
-        <form asp-action="Login" method="post" novalidate>
+          <form asp-action="Login" method="post" novalidate>
             <input type="hidden" asp-for="ReturnUrl" />
-            <label class="field">
-                <span>Email</span>
-                <input asp-for="Email" type="email" autocomplete="username" required disabled="@Model.Locked" />
-                <span class="field-error" asp-validation-for="Email"></span>
-            </label>
-            <label class="field">
-                <span>Password</span>
-                <input asp-for="Password" type="password" autocomplete="current-password" required disabled="@Model.Locked" />
-                <span class="field-error" asp-validation-for="Password"></span>
-            </label>
-            <button type="submit" class="btn btn-primary btn-block btn-lg" disabled="@Model.Locked">Log in</button>
-        </form>
-        <p class="auth-alt">New to ShopEase? <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a></p>
+            <div class="mb-4">
+              <label asp-for="Email" class="form-label">Email address</label>
+              <input asp-for="Email" type="email" class="form-control" autocomplete="username" required disabled="@Model.Locked" />
+            </div>
+            <div class="mb-4">
+              <label asp-for="Password" class="form-label">Password</label>
+              <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" required disabled="@Model.Locked" />
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg" disabled="@Model.Locked">Login</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
+  </div>
 </section>

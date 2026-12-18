@@ -59,7 +59,18 @@ Environment variables (all in `.env`): `MSSQL_SA_PASSWORD`, `DB_NAME`, `WEB_PORT
 - **Email Service**: with no SMTP host configured, emails are written to `ShopEase/App_Data/outbox/*.html`. To send real emails set `Email:Smtp:*`.
 - **Shipping Partner**: a flat shipping fee (`Store:ShippingFee`, default EGP 50).
 
-## 4. Project layout
+## 4. Look and feel (eStore Bootstrap theme)
+
+The customer pages and the Admin area use the **eStore** Bootstrap 5 theme by BootstrapMade (free license: the
+"Designed by BootstrapMade" credit in the footer must stay). Only the parts that exist in the system design were kept;
+everything else in the theme (wishlist, compare, reviews, ratings, blog, FAQ, about, contact, newsletter, social links, currency/language
+switchers, price/brand/color filters, discount badges, mini-cart, etc.) was removed, and nothing was added to match the theme.
+- Hover a product to see it worn: if `/img/products/<name>-variant.webp` exists next to a product image, it is shown on hover
+  and as the second picture of the gallery. There is no extra database column for it.
+- No pictures of women are included in the project (theme files named `product-f-*`, other pictures that show women, and the unused theme pages were not copied).
+- Fonts load from Google Fonts, so the first run needs internet access for the typography (the site still works without it).
+
+## 5. Project layout
 
 ```
 ShopEase/

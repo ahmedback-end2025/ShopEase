@@ -1,17 +1,17 @@
 @model AdminDashboardViewModel
 @{ ViewData["Title"] = "Dashboard"; }
-<div class="admin-head"><h1>Dashboard</h1><p class="muted">Welcome back, @User.Identity!.Name.</p></div>
+<div class="admin-head"><h1>Dashboard</h1><p class="text-muted mb-0">Welcome back, @User.Identity!.Name.</p></div>
 
-<div class="stat-grid">
-    <a class="stat" href="/Admin/Products"><span class="stat-num">@Model.Products</span><span>Products</span></a>
-    <a class="stat" href="/Admin/Categories"><span class="stat-num">@Model.Categories</span><span>Categories</span></a>
-    <a class="stat" href="/Admin/Orders"><span class="stat-num">@Model.Orders</span><span>Orders</span></a>
-    <a class="stat @(Model.PendingOrders > 0 ? "stat-attn" : "")" href="/Admin/Orders"><span class="stat-num">@Model.PendingOrders</span><span>Pending orders</span></a>
-    <a class="stat @(Model.OutOfStock > 0 ? "stat-attn" : "")" href="/Admin/Products"><span class="stat-num">@Model.OutOfStock</span><span>Out of stock</span></a>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg"><a class="stat-card" href="/Admin/Products"><span class="num">@Model.Products</span>Products</a></div>
+  <div class="col-6 col-lg"><a class="stat-card" href="/Admin/Categories"><span class="num">@Model.Categories</span>Categories</a></div>
+  <div class="col-6 col-lg"><a class="stat-card" href="/Admin/Orders"><span class="num">@Model.Orders</span>Orders</a></div>
+  <div class="col-6 col-lg"><a class="stat-card @(Model.PendingOrders > 0 ? "attn" : "")" href="/Admin/Orders"><span class="num">@Model.PendingOrders</span>Pending orders</a></div>
+  <div class="col-6 col-lg"><a class="stat-card @(Model.OutOfStock > 0 ? "attn" : "")" href="/Admin/Products"><span class="num">@Model.OutOfStock</span>Out of stock</a></div>
 </div>
 
-<div class="quick-actions">
-    <a class="btn btn-primary" href="/Admin/Products/Create">Add a product</a>
-    <a class="btn btn-ghost" href="/Admin/Categories/Create">Add a category</a>
-    <a class="btn btn-ghost" href="/Admin/Orders">Update order status</a>
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="/Admin/Products/Create"><i class="bi bi-plus-lg me-1"></i>Add a product</a>
+  <a class="btn btn-outline-primary" href="/Admin/Categories/Create"><i class="bi bi-plus-lg me-1"></i>Add a category</a>
+  <a class="btn btn-outline-primary" href="/Admin/Orders">Update order status</a>
 </div>

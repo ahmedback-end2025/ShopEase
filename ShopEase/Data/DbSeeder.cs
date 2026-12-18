@@ -10,6 +10,7 @@ public static class DbSeeder
     public static async Task SeedAsync(ShopEaseDbContext db, IConfiguration config, ILogger log)
     {
         await EnsureAdminAsync(db, config, log);
+        await RepairLegacyDemoDataAsync(db, log);
         await SeedDemoDataAsync(db, config);
     }
 
@@ -45,9 +46,43 @@ public static class DbSeeder
         log.LogInformation("Admin account {Email} created.", email);
     }
 
+    private static readonly string[] LegacyCategoryNames =
+        { "Electronics", "Fashion", "Home & Kitchen", "Beauty", "Sports & Outdoors", "Books" };
+
+    /// <summary>An earlier version of this project seeded demo products whose pictures were .svg files in /img/products.
+    /// Those files no longer exist, so a database created back then would show no product pictures at all.
+    /// This removes those demo products (the ones never ordered) and their now-empty demo categories so the new
+    /// catalog with real photos is seeded. Products that already appear in orders are kept with the placeholder image.</summary>
+    private static async Task RepairLegacyDemoDataAsync(ShopEaseDbContext db, ILogger log)
+    {
+        var legacy = await db.Products
+            .Where(p => p.ImageURL.StartsWith("/img/products/") && p.ImageURL.EndsWith(".svg"))
+            .ToListAsync();
+        if (legacy.Count == 0) return;
+
+        var ordered = await db.OrderItems.Select(i => i.ProductID).Distinct().ToListAsync();
+        foreach (var p in legacy)
+        {
+            if (ordered.Contains(p.ProductID)) p.ImageURL = "/img/placeholder.svg";
+            else db.Products.Remove(p);
+        }
+        await db.SaveChangesAsync();
+
+        var usedCategoryIds = await db.Products.Select(p => p.CategoryID).Distinct().ToListAsync();
+        var emptyLegacy = await db.Categories
+            .Where(c => LegacyCategoryNames.Contains(c.Name) && !usedCategoryIds.Contains(c.CategoryID))
+            .ToListAsync();
+        if (emptyLegacy.Count > 0)
+        {
+            db.Categories.RemoveRange(emptyLegacy);
+            await db.SaveChangesAsync();
+        }
+        log.LogInformation("Replaced {Count} old demo products (their pictures no longer exist) with the new catalog.", legacy.Count);
+    }
+
     private static async Task SeedDemoDataAsync(ShopEaseDbContext db, IConfiguration config)
     {
-        if (await db.Categories.AnyAsync() || await db.Products.AnyAsync()) return;
+        if (await db.Products.AnyAsync()) return;
 
         var demoEmail = config["Seed:DemoCustomerEmail"]?.Trim().ToLowerInvariant();
         var demoPassword = config["Seed:DemoCustomerPassword"];
@@ -63,68 +98,87 @@ public static class DbSeeder
             });
         }
 
-        Category Cat(string name) => new() { Name = name };
-        var electronics = Cat("Electronics");
-        var fashion = Cat("Fashion");
-        var home = Cat("Home & Kitchen");
-        var beauty = Cat("Beauty");
-        var sports = Cat("Sports & Outdoors");
-        var books = Cat("Books");
-        db.Categories.AddRange(electronics, fashion, home, beauty, sports, books);
+        var newCategories = new List<Category>();
+        async Task<Category> Cat(string name)
+        {
+            var existing = await db.Categories.FirstOrDefaultAsync(c => c.Name == name);
+            if (existing is not null) return existing;
+            var created = new Category { Name = name };
+            newCategories.Add(created);
+            return created;
+        }
+        var coats = await Cat("Jackets & Coats");
+        var tops = await Cat("Tops & Hoodies");
+        var bags = await Cat("Bags");
+        var footwear = await Cat("Footwear");
+        var accessories = await Cat("Accessories");
+        var home = await Cat("Home");
+        db.Categories.AddRange(newCategories);
 
-        Product P(string name, decimal price, int stock, string slug, Category c, string desc) => new()
+        // image = file name (without extension) in wwwroot/img/products. When a "<name>-variant.webp" file exists
+        // it is shown on hover / as the second gallery picture (see ProductImages) — no extra database column.
+        Product P(string name, decimal price, int stock, string image, Category c, string desc) => new()
         {
             Name = name, Price = price, StockQty = stock, Category = c,
-            ImageURL = $"/img/products/{slug}.svg", Description = desc
+            ImageURL = $"/img/products/{image}.webp", Description = desc
         };
 
         db.Products.AddRange(
-            P("Wireless Noise-Cancelling Headphones", 2499, 15, "headphones", electronics,
-              "Over-ear headphones with active noise cancelling and a soft-touch headband.\nBattery life: 30 hours\nConnectivity: Bluetooth 5.3\nWeight: 250 g\nWarranty: 2 years"),
-            P("Smart Watch Series 5", 3199, 8, "smartwatch", electronics,
-              "Track workouts, sleep and notifications from your wrist.\nDisplay: 1.4\" AMOLED\nBattery life: 7 days\nWater resistance: 5 ATM\nWarranty: 1 year"),
-            P("Portable Bluetooth Speaker", 899, 25, "speaker", electronics,
-              "Pocket-sized speaker with deep bass and a splash-proof body.\nPlaytime: 12 hours\nConnectivity: Bluetooth 5.0\nWater resistance: IPX6"),
+            P("Light Grey Linen Blazer", 3200, 12, "product-m-1", coats,
+              "A relaxed, unstructured blazer for warm days.\nMaterial: Linen blend\nFit: Regular\nLining: Half lined\nCare: Dry clean"),
+            P("Mustard Wool Overcoat", 5400, 7, "product-m-2", coats,
+              "A statement overcoat in warm mustard wool.\nMaterial: 80% wool, 20% polyamide\nFit: Regular\nLength: Mid-thigh\nCare: Dry clean"),
+            P("Charcoal Slim Blazer", 3600, 15, "product-m-3", coats,
+              "A sharp, slim-cut blazer that works with a tee or a shirt.\nMaterial: Wool blend\nFit: Slim\nLining: Fully lined\nCare: Dry clean"),
+            P("Tan Utility Coat", 4800, 9, "product-m-4", coats,
+              "Roomy utility coat with a button front and a soft collar.\nMaterial: Cotton twill\nFit: Relaxed\nPockets: 4\nCare: Machine wash cold"),
+            P("Beige Wool Coat", 5200, 5, "product-m-5", coats,
+              "A timeless single-breasted coat in soft beige.\nMaterial: Wool blend\nFit: Regular\nLining: Satin\nCare: Dry clean"),
+            P("Suede Shearling Jacket", 6900, 4, "product-m-6", coats,
+              "Warm suede jacket with a fluffy shearling collar.\nMaterial: Suede with faux shearling\nFit: Regular\nClosure: Button front\nCare: Specialist clean"),
+            P("Brown Corduroy Blazer", 3900, 10, "product-m-7", coats,
+              "Soft corduroy blazer with contrast collar.\nMaterial: Cotton corduroy\nFit: Regular\nLining: Half lined\nCare: Dry clean"),
+            P("Houndstooth Blazer", 4300, 8, "product-m-8", coats,
+              "Classic houndstooth pattern, tailored through the waist.\nMaterial: Wool blend\nFit: Tailored\nLining: Fully lined\nCare: Dry clean"),
+            P("Classic Denim Jacket", 2100, 18, "product-7", coats,
+              "A light-wash denim jacket that goes with everything.\nMaterial: 100% cotton denim\nFit: Regular\nWash: Light\nCare: Machine wash cold"),
 
-            P("Classic Denim Jacket", 1250, 12, "denim-jacket", fashion,
-              "A mid-weight denim jacket that goes with everything.\nMaterial: 100% cotton\nFit: Regular\nCare: Machine wash cold"),
-            P("Canvas Backpack", 690, 30, "backpack", fashion,
-              "Roomy daily backpack with a padded laptop sleeve.\nMaterial: Waxed canvas\nCapacity: 22 L\nLaptop sleeve: up to 15\""),
-            P("Aviator Sunglasses", 520, 0, "sunglasses", fashion,
-              "Lightweight metal frame with UV400 polarised lenses.\nLens: Polarised\nProtection: UV400\nFrame: Metal"),
+            P("Navy Polo Shirt", 650, 40, "product-10", tops,
+              "Breathable piqué polo with a two-button placket.\nMaterial: Cotton piqué\nFit: Regular\nColor: Navy\nCare: Machine wash"),
+            P("Grey Pullover Hoodie", 1100, 25, "product-4", tops,
+              "Heavyweight fleece hoodie with a roomy hood and kangaroo pocket.\nMaterial: Cotton fleece\nFit: Relaxed\nColor: Heather grey\nCare: Machine wash cold"),
 
-            P("Ceramic Coffee Mug Set", 320, 40, "mugs", home,
-              "Set of four hand-glazed mugs, dishwasher safe.\nPieces: 4\nCapacity: 350 ml each\nMaterial: Stoneware"),
-            P("Non-Stick Frying Pan", 540, 18, "frying-pan", home,
-              "Even heating, easy to clean, works on every hob.\nDiameter: 28 cm\nCoating: Ceramic non-stick\nInduction: Yes"),
-            P("Aroma Table Lamp", 760, 3, "lamp", home,
-              "Warm ambient light with a dimmable touch base.\nBulb: LED, 8 W\nHeight: 38 cm\nCable: 1.5 m"),
+            P("Orange Leather Tote Backpack", 2400, 6, "product-1", bags,
+              "A tote that turns into a backpack with removable straps.\nMaterial: Faux leather\nCapacity: 18 L\nCarry: Hand, shoulder or back\nColor: Orange"),
+            P("Urban Travel Backpack", 1500, 20, "product-6", bags,
+              "Water-resistant backpack with a padded laptop compartment.\nMaterial: Polyester\nCapacity: 25 L\nLaptop sleeve: up to 15.6\"\nColor: Graphite"),
+            P("Canvas Tote Bag", 480, 45, "product-9", bags,
+              "Sturdy canvas tote with a contrast base.\nMaterial: Cotton canvas\nCapacity: 15 L\nHandle drop: 28 cm\nColor: Natural and black"),
+            P("Tan Leather Handbag", 3100, 3, "product-details-1", bags,
+              "Structured handbag with a detachable strap.\nMaterial: Grained leather\nCompartments: 2 main, 1 zip\nStrap: Detachable\nColor: Tan"),
 
-            P("Hydrating Face Cream", 380, 22, "face-cream", beauty,
-              "Daily moisturiser with hyaluronic acid and vitamin E.\nVolume: 50 ml\nSkin type: All\nFragrance: Free"),
-            P("Rose Eau de Parfum", 1450, 10, "perfume", beauty,
-              "Fresh rose with a warm amber base.\nVolume: 75 ml\nConcentration: Eau de Parfum\nLongevity: 6-8 hours"),
-            P("Bamboo Hair Brush", 140, 50, "hair-brush", beauty,
-              "Gentle on the scalp and made from sustainable bamboo.\nMaterial: Bamboo and nylon\nLength: 22 cm"),
+            P("Grey Running Sneakers", 1800, 14, "product-11", footwear,
+              "Lightweight trainers with a cushioned sole.\nUpper: Breathable mesh\nSole: Rubber with foam midsole\nUse: Running and daily wear\nColor: Grey and yellow"),
+            P("White Mesh Sneakers", 1900, 11, "product-12", footwear,
+              "Airy knit upper with a bouncy air-cushion heel.\nUpper: Knit mesh\nSole: Air cushion\nUse: Daily wear\nColor: White"),
+            P("Black High-Top Sneakers", 1400, 0, "product-8", footwear,
+              "Classic high-tops in black leather with a white toe cap.\nUpper: Leather\nSole: Vulcanised rubber\nClosure: Lace-up\nColor: Black"),
 
-            P("Non-Slip Yoga Mat", 410, 35, "yoga-mat", sports,
-              "Cushioned mat with a grippy surface and carry strap.\nThickness: 6 mm\nLength: 183 cm\nMaterial: TPE"),
-            P("Adjustable Dumbbell Set", 1800, 6, "dumbbells", sports,
-              "Two dumbbells that adjust from 2 kg to 20 kg each.\nWeight range: 2-20 kg\nGrip: Knurled steel\nCase: Included"),
-            P("Insulated Water Bottle", 260, 60, "water-bottle", sports,
-              "Keeps drinks cold for 24 hours or hot for 12.\nCapacity: 750 ml\nMaterial: Stainless steel\nLid: Leak-proof"),
+            P("Round Tinted Sunglasses", 700, 30, "product-3", accessories,
+              "Round frames with gradient tinted lenses.\nLens: Gradient tint\nProtection: UV400\nFrame: Acetate\nColor: Tortoise"),
 
-            P("The Pragmatic Programmer", 650, 14, "book-pragmatic", books,
-              "Classic advice for working developers.\nPages: 352\nLanguage: English\nFormat: Paperback"),
-            P("Clean Architecture", 590, 9, "book-architecture", books,
-              "A craftsman's guide to software structure and design.\nPages: 432\nLanguage: English\nFormat: Paperback"),
-            P("Designing Data-Intensive Applications", 900, 5, "book-data", books,
-              "The big ideas behind reliable, scalable systems.\nPages: 616\nLanguage: English\nFormat: Paperback")
+            P("Wooden Lounge Chair", 4500, 5, "product-2", home,
+              "Mid-century style lounge chair with a cushioned seat.\nFrame: Solid wood\nSeat: Foam cushion\nHeight: 82 cm\nColor: Walnut and cream")
         );
 
-        db.PromoCodes.AddRange(
+        var promos = new[]
+        {
             new PromoCode { Code = "WELCOME10", DiscountPercent = 10, ExpiryDate = DateTime.UtcNow.AddYears(1), IsActive = true },
-            new PromoCode { Code = "SAVE50", DiscountAmount = 50, ExpiryDate = DateTime.UtcNow.AddMonths(6), IsActive = true });
+            new PromoCode { Code = "SAVE50", DiscountAmount = 50, ExpiryDate = DateTime.UtcNow.AddMonths(6), IsActive = true }
+        };
+        foreach (var promo in promos)
+            if (!await db.PromoCodes.AnyAsync(x => x.Code == promo.Code))   // already there from an earlier run: skip it
+                db.PromoCodes.Add(promo);
 
         await db.SaveChangesAsync();
     }

@@ -53,6 +53,7 @@ builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<AdminService>();
 
 var app = builder.Build();
+ShopEase.Helpers.ProductImages.Init(app.Environment.WebRootPath);
 
 await InitializeDatabaseAsync(app);
 
@@ -78,18 +79,23 @@ app.Run();
 // little while to accept connections, so the first attempts are retried.
 static async Task InitializeDatabaseAsync(WebApplication app)
 {
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<ShopEaseDbContext>();
-    var log = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    var log = app.Services.GetRequiredService<ILogger<Program>>();
 
-    if (!db.Database.GetMigrations().Any())
-        throw new InvalidOperationException(
-            "No EF Core migration was found. Create the first one with:  Add-Migration InitialCreate  " +
-            "(Visual Studio > Package Manager Console) or  dotnet ef migrations add InitialCreate, then run the app again.");
+    using (var check = app.Services.CreateScope())
+    {
+        var probe = check.ServiceProvider.GetRequiredService<ShopEaseDbContext>();
+        if (!probe.Database.GetMigrations().Any())
+            throw new InvalidOperationException(
+                "No EF Core migration was found. Create the first one with:  Add-Migration InitialCreate  " +
+                "(Visual Studio > Package Manager Console) or  dotnet ef migrations add InitialCreate, then run the app again.");
+    }
 
     const int maxAttempts = 15;
     for (var attempt = 1; ; attempt++)
     {
+        // a new scope = a new DbContext with an empty change tracker on every attempt
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ShopEaseDbContext>();
         try
         {
             await db.Database.MigrateAsync();
@@ -99,7 +105,7 @@ static async Task InitializeDatabaseAsync(WebApplication app)
         }
         catch (Exception ex) when (attempt < maxAttempts)
         {
-            log.LogWarning("Database not ready yet (attempt {Attempt}/{Max}): {Message}", attempt, maxAttempts, ex.Message);
+            log.LogWarning("Database not ready yet (attempt {Attempt}/{Max}): {Message}", attempt, maxAttempts, ex.GetBaseException().Message);
             await Task.Delay(TimeSpan.FromSeconds(4));
         }
     }

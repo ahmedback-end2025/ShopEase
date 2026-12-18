@@ -1,32 +1,46 @@
 @model RegisterViewModel
-@{ ViewData["Title"] = "Create account"; }
-<section class="auth">
-    <div class="auth-card">
-        <h1>Create your account</h1>
-        <p class="muted">It takes a minute. You’ll be logged in right after.</p>
+@{
+    ViewData["Title"] = "Create account";
+    ViewData["Heading"] = "Register";
+}
+<partial name="_PageTitle" />
 
-        @if (!ViewData.ModelState.IsValid)
-        {
-            <div class="alert alert-error" role="alert"><div asp-validation-summary="All"></div></div>
-        }
+<section id="login-register" class="login-register section">
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+    <div class="row justify-content-center">
+      <div class="col-lg-5">
+        <div class="login-register-wraper">
+          <ul class="nav nav-tabs nav-tabs-bordered justify-content-center mb-4">
+            <li class="nav-item"><a class="nav-link" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a></li>
+            <li class="nav-item"><a class="nav-link active" asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl"><i class="bi bi-person-plus me-1"></i>Register</a></li>
+          </ul>
 
-        <form asp-action="Register" method="post" novalidate>
+          @if (!ViewData.ModelState.IsValid)
+          {
+            <div class="alert alert-danger" role="alert"><div asp-validation-summary="All"></div></div>
+          }
+
+          <form asp-action="Register" method="post" novalidate>
             <input type="hidden" asp-for="ReturnUrl" />
-            <label class="field">
-                <span>Full name</span>
-                <input asp-for="FullName" autocomplete="name" required maxlength="100" />
-            </label>
-            <label class="field">
-                <span>Email</span>
-                <input asp-for="Email" type="email" autocomplete="email" required />
-            </label>
-            <label class="field">
-                <span>Password</span>
-                <input asp-for="Password" type="password" autocomplete="new-password" required minlength="8" data-password />
-                <small class="hint" data-password-hint>At least 8 characters, with a letter and a digit.</small>
-            </label>
-            <button type="submit" class="btn btn-primary btn-block btn-lg">Create account</button>
-        </form>
-        <p class="auth-alt">Already have an account? <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a></p>
+            <div class="mb-4">
+              <label asp-for="FullName" class="form-label">Full name</label>
+              <input asp-for="FullName" class="form-control" autocomplete="name" required maxlength="100" />
+            </div>
+            <div class="mb-4">
+              <label asp-for="Email" class="form-label">Email address</label>
+              <input asp-for="Email" type="email" class="form-control" autocomplete="email" required />
+            </div>
+            <div class="mb-4">
+              <label asp-for="Password" class="form-label">Password</label>
+              <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" required minlength="8" data-password />
+              <div class="form-text" data-password-hint>At least 8 characters, with a letter and a digit.</div>
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg">Create Account</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
+  </div>
 </section>

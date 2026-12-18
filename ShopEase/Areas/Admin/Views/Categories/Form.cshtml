@@ -3,16 +3,16 @@
     var isEdit = Model.CategoryID > 0;
     ViewData["Title"] = isEdit ? "Edit category" : "Add category";
 }
-<div class="admin-head"><a class="link" href="/Admin/Categories">Back to categories</a><h1>@ViewData["Title"]</h1></div>
-<form asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="panel form-panel" novalidate>
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div class="alert alert-error" role="alert"><div asp-validation-summary="All"></div></div>
-    }
-    <input type="hidden" asp-for="CategoryID" />
-    <label class="field"><span>Category name</span><input asp-for="Name" maxlength="80" required /></label>
-    <div class="button-row">
-        <button class="btn btn-primary" type="submit">@(isEdit ? "Save changes" : "Add category")</button>
-        <a class="btn btn-ghost" href="/Admin/Categories">Cancel</a>
-    </div>
+<div class="admin-head"><a href="/Admin/Categories" class="small"><i class="bi bi-arrow-left"></i> Back to categories</a><h1 class="mt-2">@ViewData["Title"]</h1></div>
+<form asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="admin-card padded admin-form" novalidate>
+  @if (!ViewData.ModelState.IsValid)
+  {
+    <div class="alert alert-danger" role="alert"><div asp-validation-summary="All"></div></div>
+  }
+  <input type="hidden" asp-for="CategoryID" />
+  <div class="mb-4"><label asp-for="Name" class="form-label">Category name</label><input asp-for="Name" class="form-control" maxlength="80" required /></div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" type="submit">@(isEdit ? "Save changes" : "Add category")</button>
+    <a class="btn btn-outline-secondary" href="/Admin/Categories">Cancel</a>
+  </div>
 </form>

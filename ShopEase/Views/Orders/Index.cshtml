@@ -1,34 +1,50 @@
 @model List<Order>
-@{ ViewData["Title"] = "My orders"; }
-<section class="page">
-    <div class="page-head"><h1>My orders</h1><p class="muted">Track, cancel or return from here.</p></div>
+@{
+    ViewData["Title"] = "My orders";
+    ViewData["Heading"] = "My Orders";
+}
+<partial name="_PageTitle" />
+
+<section id="account" class="account section">
+  <div class="container" data-aos="fade-up">
     @if (Model.Count == 0)
     {
-        <div class="empty">
-            <div class="empty-icon" aria-hidden="true">📦</div>
-            <h3>No orders yet</h3>
-            <p class="muted">When you place an order it will show up here.</p>
-            <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Start shopping</a>
-        </div>
+      <div class="se-empty">
+        <i class="bi bi-box-seam"></i>
+        <h3>No orders yet</h3>
+        <p class="text-muted">When you place an order it will show up here.</p>
+        <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Start shopping</a>
+      </div>
     }
     else
     {
-        <ul class="order-list">
-            @foreach (var o in Model)
-            {
-                <li class="order-row">
-                    <div class="order-thumbs">
-                        @foreach (var i in o.Items.Take(3)) { <img src="@i.Product.Image()" alt="" /> }
-                    </div>
-                    <div class="order-main">
-                        <strong>Order #@o.OrderID</strong>
-                        <span class="muted">@o.OrderDate.ToLocalTime().ToString("d MMM yyyy, HH:mm") · @o.Items.Sum(i => i.Quantity) item(s)</span>
-                    </div>
-                    <span class="@ViewHelpers.StatusClass(o.Status)">@o.Status</span>
-                    <span class="price">@o.TotalAmount.Egp()</span>
-                    <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@o.OrderID">View</a>
-                </li>
-            }
-        </ul>
+      <div class="content-area">
+        <div class="orders-grid">
+          @foreach (var o in Model)
+          {
+            <div class="order-card" data-aos="fade-up">
+              <div class="order-header">
+                <div class="order-id"><span class="label">Order ID:</span> <span class="value">#@o.OrderID</span></div>
+                <div class="order-date">@o.OrderDate.ToLocalTime().ToString("MMM d, yyyy")</div>
+              </div>
+              <div class="order-content">
+                <div class="product-grid">
+                  @foreach (var i in o.Items.Take(3)) { <img src="@i.Product.Image()" alt="@i.Product.Name" loading="lazy"> }
+                </div>
+                <div class="order-info">
+                  <div class="info-row"><span>Status</span><span class="status @ViewHelpers.StatusSlug(o.Status)">@o.Status</span></div>
+                  <div class="info-row"><span>Items</span><span>@o.Items.Sum(i => i.Quantity) @(o.Items.Sum(i => i.Quantity) == 1 ? "item" : "items")</span></div>
+                  <div class="info-row"><span>Total</span><span class="price">@o.TotalAmount.Egp()</span></div>
+                </div>
+              </div>
+              <div class="order-footer">
+                <a asp-action="Details" asp-route-id="@o.OrderID" class="btn-track">Track Order</a>
+                <a asp-action="Details" asp-route-id="@o.OrderID" class="btn-details">View Details</a>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
     }
+  </div>
 </section>

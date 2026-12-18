@@ -10,6 +10,9 @@ public static class ViewHelpers
     public static string Image(this Product p) =>
         string.IsNullOrWhiteSpace(p.ImageURL) ? "/img/placeholder.svg" : p.ImageURL;
 
+    /// <summary>The "person wearing it" picture, when the product has one (see ProductImages).</summary>
+    public static string? Variant(this Product p) => ProductImages.Variant(p.ImageURL);
+
     /// <summary>CSS class used for the coloured status pill.</summary>
     public static string StatusClass(string status) => status switch
     {
@@ -20,6 +23,9 @@ public static class ViewHelpers
         OrderStatus.Cancelled => "pill pill-cancelled",
         _ => "pill pill-return"
     };
+
+    /// <summary>"Return Requested" becomes "return-requested" (used as a CSS class).</summary>
+    public static string StatusSlug(string status) => status.ToLowerInvariant().Replace(' ', '-');
 
     public static string CategoryIcon(string name)
     {

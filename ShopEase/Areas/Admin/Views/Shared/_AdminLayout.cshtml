@@ -6,53 +6,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@(ViewData["Title"] ?? "Admin") · ShopEase Admin</title>
-    <meta name="csrf" content="@Xsrf.GetAndStoreTokens(Context).RequestToken" />
-    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@(ViewData["Title"] ?? "Admin") · ShopEase Admin</title>
+  <meta name="csrf" content="@Xsrf.GetAndStoreTokens(Context).RequestToken" />
+  <link href="~/img/favicon.png" rel="icon">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="~/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="~/css/main.css" rel="stylesheet">
+  <link href="~/css/shopease.css" asp-append-version="true" rel="stylesheet">
 </head>
 <body class="admin-body">
 <div class="admin-shell">
-    <aside class="admin-side">
-        <a class="logo" href="/Admin"><span class="logo-mark">S</span><span class="logo-text">ShopEase</span></a>
-        <p class="admin-role">Admin</p>
-        <nav aria-label="Admin">
-            <a class="@Active("Dashboard")" href="/Admin">Dashboard</a>
-            <a class="@Active("Products")" href="/Admin/Products">Products &amp; inventory</a>
-            <a class="@Active("Categories")" href="/Admin/Categories">Categories</a>
-            <a class="@Active("Orders")" href="/Admin/Orders">Orders</a>
-        </nav>
-        <div class="admin-side-foot">
-            <a class="link-light" href="/" target="_blank" rel="noopener">View store</a>
-            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-                <button class="btn btn-ghost-light btn-sm" type="submit">Log out</button>
-            </form>
-        </div>
-    </aside>
-    <main class="admin-main" id="content">
-        @RenderBody()
-    </main>
+  <aside class="admin-side">
+    <a class="logo" href="/Admin">ShopEase</a>
+    <p class="admin-role">Admin</p>
+    <nav aria-label="Admin">
+      <a class="@Active("Dashboard")" href="/Admin"><i class="bi bi-speedometer2"></i>Dashboard</a>
+      <a class="@Active("Products")" href="/Admin/Products"><i class="bi bi-box-seam"></i>Products &amp; inventory</a>
+      <a class="@Active("Categories")" href="/Admin/Categories"><i class="bi bi-grid"></i>Categories</a>
+      <a class="@Active("Orders")" href="/Admin/Orders"><i class="bi bi-receipt"></i>Orders</a>
+    </nav>
+    <div class="admin-side-foot">
+      <a href="/" target="_blank" rel="noopener"><i class="bi bi-shop me-1"></i>View store</a>
+      <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+        <button class="btn btn-outline-light btn-sm" type="submit">Log out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="admin-main" id="content">
+    @RenderBody()
+  </main>
 </div>
 
 <partial name="_Toasts" />
 
-<dialog id="confirm-dialog" class="dialog">
-    <form method="dialog">
-        <h3 id="confirm-title">Are you sure?</h3>
-        <p id="confirm-text"></p>
-        <div class="dialog-actions">
-            <button value="cancel" class="btn btn-ghost">Keep it</button>
-            <button value="ok" class="btn btn-danger" id="confirm-ok">Yes, continue</button>
-        </div>
-    </form>
-</dialog>
-<dialog id="lightbox" class="lightbox"><form method="dialog"><button class="lightbox-close" aria-label="Close">×</button></form><img id="lightbox-img" alt="" /></dialog>
+<div class="modal fade" id="confirm-modal" tabindex="-1" aria-labelledby="confirm-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="confirm-title">Are you sure?</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><p class="mb-0" id="confirm-text"></p></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep it</button><button type="button" class="btn btn-danger" id="confirm-ok">Yes, continue</button></div>
+    </div>
+  </div>
+</div>
 
+<script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

@@ -1,30 +1,80 @@
 @model Order
-@{ ViewData["Title"] = "Order confirmed"; }
-<section class="page narrow">
-    <div class="confirm">
-        <div class="big-check" aria-hidden="true">✓</div>
-        <h1>Thank you, your order is in</h1>
-        <p class="muted">Order <strong>#@Model.OrderID</strong> is @Model.Status.ToLower(). A confirmation email is on its way.</p>
-    </div>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Order confirmed";
+    ViewData["Heading"] = "Order Confirmation";
+    var email = User.FindFirstValue(ClaimTypes.Email);
+}
+<partial name="_PageTitle" />
 
-    <div class="panel">
-        <ul class="mini-items">
-            @foreach (var i in Model.Items)
-            {
-                <li><img src="@i.Product.Image()" alt="" /><span>@i.Product.Name <small class="muted">× @i.Quantity</small></span><span>@i.GetSubtotal().Egp()</span></li>
-            }
-        </ul>
-        <dl class="summary-rows">
-            <div><dt>Subtotal</dt><dd>@Model.ItemsSubtotal.Egp()</dd></div>
-            @if (Model.DiscountAmount > 0) { <div><dt>Discount @(Model.AppliedPromoCode is null ? "" : $"({Model.AppliedPromoCode})")</dt><dd class="text-ok">−@Model.DiscountAmount.Egp()</dd></div> }
-            <div><dt>Shipping</dt><dd>@Model.ShippingFee.Egp()</dd></div>
-            <div class="total"><dt>Total</dt><dd>@Model.TotalAmount.Egp()</dd></div>
-        </dl>
-        <p class="muted small">Delivering to: @Model.Address · Payment: @Model.Payment?.Method (@Model.Payment?.Status)</p>
-    </div>
+<section id="order-confirmation" class="order-confirmation section">
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+    <div class="order-confirmation-1">
+      <div class="confirmation-header text-center" data-aos="fade-up">
+        <div class="success-icon mb-4"><i class="bi bi-check-circle-fill"></i></div>
+        <h2>Order Placed Successfully!</h2>
+        <p class="lead">Thank you for your purchase. We’ve received your order and it is now @Model.Status.ToLower().</p>
+        <div class="order-number mt-3 mb-4">
+          <span>Order #</span> <strong>@Model.OrderID</strong>
+          <span class="mx-2">•</span>
+          <span>@Model.OrderDate.ToLocalTime().ToString("MMMM d, yyyy")</span>
+        </div>
+      </div>
 
-    <div class="button-row">
-        <a class="btn btn-primary" asp-action="Details" asp-route-id="@Model.OrderID">Track this order</a>
-        <a class="btn btn-ghost" asp-controller="Products" asp-action="Index">Keep shopping</a>
+      <div class="order-details p-4 mb-4" data-aos="fade-up" data-aos-delay="150">
+        <div class="row">
+          <div class="col-md-6 mb-4 mb-md-0">
+            <h4>Delivery Address</h4>
+            <address class="mt-3 mb-0">@Model.Address</address>
+          </div>
+          <div class="col-md-6">
+            <h4>Payment Information</h4>
+            <div class="payment-info mt-3">
+              <div class="payment-method mb-2">
+                <i class="bi @(Model.Payment?.Method == PaymentMethod.Card ? "bi-credit-card" : "bi-cash-coin") me-2"></i>
+                <span>@Model.Payment?.Method@(Model.Payment?.CardLast4 is null ? "" : $" ending in {Model.Payment.CardLast4}") · @Model.Payment?.Status</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-summary mb-4" data-aos="fade-up" data-aos-delay="200">
+        <h4>Order Summary</h4>
+        <div class="order-items mt-3">
+          @foreach (var i in Model.Items)
+          {
+            <div class="item-row d-flex">
+              <div class="item-image"><img src="@i.Product.Image()" alt="@i.Product.Name" class="img-fluid" loading="lazy"></div>
+              <div class="item-details">
+                <h5>@i.Product.Name</h5>
+                <div class="quantity-price d-flex justify-content-between">
+                  <span>Qty: @i.Quantity</span>
+                  <span class="price">@i.GetSubtotal().Egp()</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+        <div class="order-totals mt-4">
+          <div class="d-flex justify-content-between py-2"><span>Subtotal</span><span>@Model.ItemsSubtotal.Egp()</span></div>
+          <div class="d-flex justify-content-between py-2"><span>Shipping</span><span>@Model.ShippingFee.Egp()</span></div>
+          @if (Model.DiscountAmount > 0)
+          {
+            <div class="d-flex justify-content-between py-2"><span>Discount @(Model.AppliedPromoCode is null ? "" : $"({Model.AppliedPromoCode})")</span><span class="text-success">−@Model.DiscountAmount.Egp()</span></div>
+          }
+          <div class="d-flex justify-content-between py-2 total-row"><strong>Total</strong><strong>@Model.TotalAmount.Egp()</strong></div>
+        </div>
+      </div>
+
+      <div class="next-steps text-center p-4" data-aos="fade-up" data-aos-delay="250">
+        <h4>What’s Next?</h4>
+        <p>A confirmation email is on its way@(string.IsNullOrEmpty(email) ? "" : " to ")<strong>@email</strong></p>
+        <div class="action-buttons">
+          <a asp-controller="Products" asp-action="Index" class="btn btn-primary me-3 mb-2 mb-md-0"><i class="bi bi-bag me-2"></i>Continue Shopping</a>
+          <a asp-action="Details" asp-route-id="@Model.OrderID" class="btn btn-outline-primary"><i class="bi bi-truck me-2"></i>Track this order</a>
+        </div>
+      </div>
     </div>
+  </div>
 </section>

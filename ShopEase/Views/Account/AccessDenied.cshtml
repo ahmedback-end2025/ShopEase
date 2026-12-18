@@ -1,6 +1,13 @@
-@{ ViewData["Title"] = "No access"; }
-<section class="page narrow center">
-    <h1>You don’t have access to this page</h1>
-    <p class="muted">Log in with an account that can open it.</p>
+@{
+    ViewData["Title"] = "No access";
+    ViewData["Heading"] = "No access";
+}
+<partial name="_PageTitle" />
+<section class="section">
+  <div class="container text-center" style="max-width:640px">
+    <div class="se-big-icon text-danger"><i class="bi bi-shield-lock-fill"></i></div>
+    <h2>You don’t have access to this page</h2>
+    <p class="text-muted">Log in with an account that can open it.</p>
     <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Log in</a>
+  </div>
 </section>

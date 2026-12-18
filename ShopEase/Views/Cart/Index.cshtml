@@ -1,54 +1,111 @@
 @model CartViewModel
-@{ ViewData["Title"] = "Your cart"; var items = Model.Cart.Items.OrderBy(i => i.ItemID).ToList(); }
-<section class="page" id="cart-page">
-    <div class="page-head"><h1>Your cart</h1></div>
+@{
+    ViewData["Title"] = "Your cart";
+    ViewData["Heading"] = "Cart";
+    var items = Model.Cart.Items.OrderBy(i => i.ItemID).ToList();
+}
+<partial name="_PageTitle" />
 
-    <div class="empty @(items.Count == 0 ? "" : "hidden")" id="cart-empty">
-        <div class="empty-icon" aria-hidden="true">🛒</div>
-        <h3>Your cart is empty</h3>
-        <p class="muted">Add a few things and they’ll show up here.</p>
-        <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Start shopping</a>
+<section id="cart" class="cart section">
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+    <div class="se-empty @(items.Count == 0 ? "" : "d-none")" id="cart-empty">
+      <i class="bi bi-cart-x"></i>
+      <h3>Your cart is empty</h3>
+      <p class="text-muted">Add a few things and they’ll show up here.</p>
+      <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Start shopping</a>
     </div>
 
-    <div class="cart-layout @(items.Count == 0 ? "hidden" : "")" id="cart-content">
-        <ul class="cart-list" id="cart-list">
+    <div class="row g-4 @(items.Count == 0 ? "d-none" : "")" id="cart-content">
+      <div class="col-lg-8" data-aos="fade-up" data-aos-delay="200">
+        <div class="cart-items">
+          <div class="cart-header d-none d-lg-block">
+            <div class="row align-items-center gy-4">
+              <div class="col-lg-6"><h5>Product</h5></div>
+              <div class="col-lg-2 text-center"><h5>Price</h5></div>
+              <div class="col-lg-2 text-center"><h5>Quantity</h5></div>
+              <div class="col-lg-2 text-center"><h5>Total</h5></div>
+            </div>
+          </div>
+
+          <div id="cart-list">
             @foreach (var item in items)
             {
-                <li class="cart-item" data-item="@item.ItemID">
-                    <a class="cart-thumb" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID"><img src="@item.Product.Image()" alt="" /></a>
-                    <div class="cart-info">
-                        <a class="cart-name" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID">@item.Product.Name</a>
-                        <span class="muted">@item.Product.Price.Egp() each · @item.Product.StockQty in stock</span>
-                        <button type="button" class="link link-danger" data-remove="@item.ItemID">Remove</button>
+              <div class="cart-item" data-item="@item.ItemID">
+                <div class="row align-items-center gy-4">
+                  <div class="col-lg-6 col-12 mb-3 mb-lg-0">
+                    <div class="product-info d-flex align-items-center">
+                      <div class="product-image">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID"><img src="@item.Product.Image()" alt="@item.Product.Name" class="img-fluid" loading="lazy"></a>
+                      </div>
+                      <div class="product-details">
+                        <h6 class="product-title"><a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductID">@item.Product.Name</a></h6>
+                        <div class="product-meta"><span class="text-muted small">@item.Product.StockQty in stock</span></div>
+                        <button class="remove-item" type="button" data-remove="@item.ItemID"><i class="bi bi-trash"></i> Remove</button>
+                      </div>
                     </div>
-                    <div class="stepper" data-cart-stepper data-item="@item.ItemID" data-max="@item.Product.StockQty">
-                        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
-                        <input type="number" value="@item.Quantity" min="1" max="@item.Product.StockQty" aria-label="Quantity of @item.Product.Name" />
-                        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+                  </div>
+                  <div class="col-12 col-lg-2 text-center">
+                    <div class="price-tag"><span class="current-price">@item.Product.Price.Egp()</span></div>
+                  </div>
+                  <div class="col-12 col-lg-2 text-center">
+                    <div class="quantity-selector" data-item="@item.ItemID" data-max="@item.Product.StockQty">
+                      <button class="quantity-btn decrease" type="button" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+                      <input type="number" class="quantity-input" value="@item.Quantity" min="1" max="@item.Product.StockQty" aria-label="Quantity of @item.Product.Name">
+                      <button class="quantity-btn increase" type="button" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
                     </div>
-                    <div class="cart-line price" data-line="@item.ItemID">@item.GetSubtotal().Egp()</div>
-                </li>
+                  </div>
+                  <div class="col-12 col-lg-2 text-center mt-3 mt-lg-0">
+                    <div class="item-total"><span data-line="@item.ItemID">@item.GetSubtotal().Egp()</span></div>
+                  </div>
+                </div>
+              </div>
             }
-        </ul>
+          </div>
 
-        <aside class="summary" aria-label="Order summary">
-            <h2>Summary</h2>
-            <dl class="summary-rows">
-                <div><dt>Subtotal</dt><dd data-sum="subtotal">@Model.Totals.Subtotal.Egp()</dd></div>
-                <div class="@(Model.Totals.Discount > 0 ? "" : "hidden")" data-discount-row><dt>Discount <span class="tag" data-coupon-tag>@Model.Totals.PromoCode</span></dt><dd class="text-ok" data-sum="discount">−@Model.Totals.Discount.Egp()</dd></div>
-                <div><dt>Shipping</dt><dd data-sum="shipping">@Model.Totals.Shipping.Egp()</dd></div>
-                <div class="total"><dt>Total</dt><dd data-sum="total">@Model.Totals.Total.Egp()</dd></div>
-            </dl>
+          <div class="cart-actions">
+            <div class="row g-3">
+              <div class="col-lg-8 col-md-8">
+                <form class="coupon-form" id="coupon-form" autocomplete="off">
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="coupon-code" name="code" placeholder="Coupon code" value="@Model.CouponCode" aria-label="Coupon code">
+                    <button class="btn btn-accent" type="submit">Apply</button>
+                  </div>
+                  <div class="se-form-msg" id="coupon-msg" role="status"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-            <form class="coupon" id="coupon-form" autocomplete="off">
-                <label for="coupon-code" class="sr-only">Coupon code</label>
-                <input id="coupon-code" name="code" placeholder="Coupon code" value="@Model.CouponCode" />
-                <button class="btn btn-ghost" type="submit">Apply</button>
-            </form>
-            <p class="coupon-msg" id="coupon-msg" role="status"></p>
-
-            <a class="btn btn-primary btn-block btn-lg" asp-controller="Orders" asp-action="Checkout">Proceed to checkout</a>
-            <a class="link center-link" asp-controller="Products" asp-action="Index">Continue shopping</a>
-        </aside>
+      <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="cart-summary">
+          <h4 class="summary-title">Order Summary</h4>
+          <div class="summary-item">
+            <span class="summary-label">Subtotal</span>
+            <span class="summary-value" data-sum="subtotal">@Model.Totals.Subtotal.Egp()</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Shipping</span>
+            <span class="summary-value" data-sum="shipping">@Model.Totals.Shipping.Egp()</span>
+          </div>
+          <div class="summary-item discount @(Model.Totals.Discount > 0 ? "" : "d-none")" data-discount-row>
+            <span class="summary-label">Discount <span class="se-tag" data-coupon-tag>@Model.Totals.PromoCode</span></span>
+            <span class="summary-value" data-sum="discount">−@Model.Totals.Discount.Egp()</span>
+          </div>
+          <div class="summary-total">
+            <span class="summary-label">Total</span>
+            <span class="summary-value" data-sum="total">@Model.Totals.Total.Egp()</span>
+          </div>
+          <div class="checkout-button">
+            <a asp-controller="Orders" asp-action="Checkout" class="btn btn-accent w-100">Proceed to Checkout <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="continue-shopping">
+            <a asp-controller="Products" asp-action="Index" class="btn btn-link w-100"><i class="bi bi-arrow-left"></i> Continue Shopping</a>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 </section>

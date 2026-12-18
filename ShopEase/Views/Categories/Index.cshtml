@@ -1,25 +1,33 @@
 @model List<CategoryCard>
-@{ ViewData["Title"] = "Categories"; }
-<section class="page">
-    <div class="page-head">
-        <h1>Categories</h1>
-        <p class="muted">Pick a category to see what’s inside. Product counts are always up to date.</p>
-    </div>
+@{
+    ViewData["Title"] = "Categories";
+    ViewData["Heading"] = "Categories";
+}
+<partial name="_PageTitle" />
+
+<section class="category-cards section">
+  <div class="container" data-aos="fade-up">
     @if (Model.Count == 0)
     {
-        <div class="empty"><h3>No categories yet</h3><p class="muted">Check back soon.</p></div>
+      <div class="se-empty"><i class="bi bi-grid"></i><h3>No categories yet</h3><p class="text-muted">Check back soon.</p></div>
     }
     else
     {
-        <div class="category-grid large">
-            @foreach (var c in Model)
-            {
-                <a class="category-card" asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID">
-                    <span class="category-icon" aria-hidden="true">@ViewHelpers.CategoryIcon(c.Category.Name)</span>
-                    <span class="category-name">@c.Category.Name</span>
-                    <span class="category-count">@c.ProductCount @(c.ProductCount == 1 ? "product" : "products")</span>
-                </a>
-            }
-        </div>
+      <div class="row g-4">
+        @foreach (var c in Model)
+        {
+          <div class="col-6 col-md-4 col-lg-3">
+            <div class="category-card">
+              <div class="category-image">
+                <img src="@(c.ImageUrl ?? "/img/placeholder.svg")" alt="@c.Category.Name" class="img-fluid" loading="lazy">
+              </div>
+              <h3 class="category-title">@c.Category.Name</h3>
+              <p class="category-count">@c.ProductCount @(c.ProductCount == 1 ? "Product" : "Products")</p>
+              <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID" class="stretched-link" aria-label="@c.Category.Name"></a>
+            </div>
+          </div>
+        }
+      </div>
     }
+  </div>
 </section>

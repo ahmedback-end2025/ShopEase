@@ -1,11 +1,11 @@
-<div class="toasts" id="toasts" aria-live="polite">
+<div class="se-toasts" id="toasts" aria-live="polite">
     @foreach (var (key, cls) in new[] { ("Success", "success"), ("Error", "error"), ("Info", "info") })
     {
         if (TempData[key] is string message && !string.IsNullOrEmpty(message))
         {
-            <div class="toast toast-@cls" role="status">
-                <span class="toast-text">@message</span>
-                <button type="button" class="toast-close" aria-label="Dismiss">×</button>
+            <div class="se-toast se-toast-@cls" role="status">
+                <span class="se-toast-text">@message</span>
+                <button type="button" class="se-toast-close" aria-label="Dismiss">×</button>
             </div>
         }
     }

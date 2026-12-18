@@ -1,53 +1,70 @@
 @model ProductListViewModel
 @{
-    ViewData["Title"] = !string.IsNullOrEmpty(Model.Keyword) ? $"Search: {Model.Keyword}" : Model.CategoryName ?? "All products";
     var heading = !string.IsNullOrEmpty(Model.Keyword) ? $"Results for “{Model.Keyword}”" : Model.CategoryName ?? "All products";
+    ViewData["Title"] = !string.IsNullOrEmpty(Model.Keyword) ? $"Search: {Model.Keyword}" : Model.CategoryName ?? "All products";
+    ViewData["Heading"] = heading;
+    ViewData["Crumb"] = Model.CategoryName ?? (string.IsNullOrEmpty(Model.Keyword) ? "All products" : "Search");
 }
-<section class="page layout-sidebar">
-    <aside class="sidebar" aria-label="Filter by category">
-        <h2 class="sidebar-title">Categories</h2>
-        <ul class="filter-list">
+<partial name="_PageTitle" />
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-3 sidebar">
+      <div class="widgets-container">
+        <div class="product-categories-widget widget-item">
+          <h3 class="widget-title">Categories</h3>
+          <ul class="se-filter-list list-unstyled mb-0">
             <li>
-                <a class="@(Model.CategoryId is null ? "active" : "")" asp-action="Index" asp-route-keyword="@Model.Keyword">
-                    <span>All products</span><span class="count">@Model.TotalProducts</span>
-                </a>
+              <a class="@(Model.CategoryId is null ? "active" : "")" asp-action="Index" asp-route-keyword="@Model.Keyword">
+                <span>All products</span><span class="count">@Model.TotalProducts</span>
+              </a>
             </li>
             @foreach (var c in Model.Categories)
             {
-                <li>
-                    <a class="@(Model.CategoryId == c.Category.CategoryID ? "active" : "")" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID" asp-route-keyword="@Model.Keyword">
-                        <span>@c.Category.Name</span><span class="count">@c.ProductCount</span>
-                    </a>
-                </li>
+              <li>
+                <a class="@(Model.CategoryId == c.Category.CategoryID ? "active" : "")" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID" asp-route-keyword="@Model.Keyword">
+                  <span>@c.Category.Name</span><span class="count">@c.ProductCount</span>
+                </a>
+              </li>
             }
-        </ul>
-    </aside>
+          </ul>
+        </div>
+      </div>
+    </div>
 
-    <div class="results">
-        <div class="page-head tight">
-            <h1>@heading</h1>
-            <p class="muted">@Model.Products.Count @(Model.Products.Count == 1 ? "product" : "products")@(Model.CategoryName is not null && !string.IsNullOrEmpty(Model.Keyword) ? $" in {Model.CategoryName}" : "")</p>
+    <div class="col-lg-9">
+      <section class="best-sellers section pt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <p class="mb-0 text-muted">@Model.Products.Count @(Model.Products.Count == 1 ? "product" : "products")@(Model.CategoryName is not null && !string.IsNullOrEmpty(Model.Keyword) ? $" in {Model.CategoryName}" : "")</p>
+          @if (!string.IsNullOrEmpty(Model.Keyword) || Model.CategoryId.HasValue)
+          {
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Index"><i class="bi bi-x-lg me-1"></i>Clear filters</a>
+          }
         </div>
 
         @if (Model.Products.Count == 0)
         {
-            <div class="empty">
-                <div class="empty-icon" aria-hidden="true">🔎</div>
-                <h3>No results found</h3>
-                <p class="muted">We couldn’t find anything@(string.IsNullOrEmpty(Model.Keyword) ? "" : $" for “{Model.Keyword}”")@(Model.CategoryName is null ? "" : $" in {Model.CategoryName}"). Check the spelling, try a shorter keyword, or browse a category.</p>
-                <form asp-action="Index" method="get" class="inline-search">
-                    @if (Model.CategoryId.HasValue) { <input type="hidden" name="categoryId" value="@Model.CategoryId" /> }
-                    <input type="search" name="keyword" placeholder="Search again" aria-label="Search again" />
-                    <button class="btn btn-primary" type="submit">Search</button>
-                </form>
-                <a class="link" asp-action="Index">Clear filters</a>
-            </div>
+          <div class="se-empty">
+            <i class="bi bi-search"></i>
+            <h3>No results found</h3>
+            <p class="text-muted">We couldn’t find anything@(string.IsNullOrEmpty(Model.Keyword) ? "" : $" for “{Model.Keyword}”")@(Model.CategoryName is null ? "" : $" in {Model.CategoryName}"). Check the spelling, try a shorter keyword, or browse a category.</p>
+            <form asp-action="Index" method="get" class="d-flex gap-2 justify-content-center">
+              @if (Model.CategoryId.HasValue) { <input type="hidden" name="categoryId" value="@Model.CategoryId" /> }
+              <input type="search" name="keyword" class="form-control" style="max-width:280px" placeholder="Search again" aria-label="Search again" />
+              <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+          </div>
         }
         else
         {
-            <div class="product-grid">
-                @foreach (var p in Model.Products) { <partial name="_ProductCard" model="p" /> }
-            </div>
+          <div class="row gy-4">
+            @foreach (var p in Model.Products)
+            {
+              <div class="col-sm-6 col-xl-4"><partial name="_ProductCard" model="p" /></div>
+            }
+          </div>
         }
+      </section>
     </div>
-</section>
+  </div>
+</div>

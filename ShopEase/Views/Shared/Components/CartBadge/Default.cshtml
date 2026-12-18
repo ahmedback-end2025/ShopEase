@@ -1,2 +1,2 @@
 @model int
-<span class="cart-badge @(Model == 0 ? "is-empty" : "")" data-cart-count="@Model">@Model</span>
+<span class="badge @(Model == 0 ? "d-none" : "")" data-cart-count="@Model">@Model</span>

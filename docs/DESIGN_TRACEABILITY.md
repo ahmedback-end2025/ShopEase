@@ -52,3 +52,15 @@ are the controller actions and service methods listed above.
 9. Payment form has only card holder and card number because those are the only attributes in the class diagram.
 10. A product that appears in existing orders cannot be deleted, and a category that still has products cannot be deleted.
 11. Role assignment is not in the design: nobody can become admin from the website. The admin account comes from configuration (`Seed:*`).
+
+## UI (eStore theme) — what was kept and what was removed
+
+Kept (each one maps to the design): header search bar, cart badge, account menu (login / register / my orders / log out), home page
+(hero, featured categories, products, promo codes), category filter sidebar, product details (gallery, specifications, price, stock, quantity, add to cart, place order),
+cart (change quantity, remove, coupon, totals), checkout (address, payment method, promo code, confirm), order confirmation, my orders + track order timeline,
+cancel order, request return, login / register, and the Admin screens.
+
+Removed because they are not in the design: top bar and announcement slider, language/currency switchers, wishlist, compare, mini-cart dropdown,
+mega menu pages (blog, FAQ, about, contact, ...), newsletter and social links, product ratings and reviews, color/size options, old price and discount badges,
+price / brand / color / rating filters, sorting and pagination, shipping options, tax line, terms checkbox, customer-info step and saved addresses in checkout,
+payment-icons, "free shipping / money-back" info cards, testimonials.

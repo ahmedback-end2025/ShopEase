@@ -1,67 +1,141 @@
 @model Product
 @{
     ViewData["Title"] = Model.Name;
+    ViewData["Heading"] = "Product Details";
+    ViewData["Crumb"] = Model.Name;
+    ViewData["ParentName"] = Model.Category.Name;
+    ViewData["ParentUrl"] = Url.Action("Index", "Products", new { categoryId = Model.CategoryID });
     var isAdmin = User.IsInRole("Admin");
     var (intro, specs) = ViewHelpers.ParseDescription(Model.Description);
     var inStock = Model.StockQty > 0;
+    var variant = Model.Variant();
 }
-<section class="page">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a asp-controller="Home" asp-action="Index">Home</a><span>/</span>
-        <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.CategoryID">@Model.Category.Name</a><span>/</span>
-        <span aria-current="page">@Model.Name</span>
-    </nav>
+<partial name="_PageTitle" />
 
-    <div class="details">
-        <div class="gallery">
-            <button type="button" class="gallery-main" data-lightbox="@Model.Image()" aria-label="Enlarge image of @Model.Name">
-                <img src="@Model.Image()" alt="@Model.Name" />
-                <span class="zoom-hint">Click to enlarge</span>
-            </button>
-        </div>
-
-        <div class="details-info">
-            <span class="product-cat">@Model.Category.Name</span>
-            <h1>@Model.Name</h1>
-            <div class="details-price">
-                <span class="price price-xl">@Model.Price.Egp()</span>
-                <span class="@ViewHelpers.StockClass(Model.StockQty)">@ViewHelpers.StockLabel(Model.StockQty)</span>
+<section id="product-details" class="product-details section">
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+    <div class="row">
+      <div class="col-lg-6 mb-5 mb-lg-0" data-aos="fade-right" data-aos-delay="200">
+        <div class="product-images">
+          <div class="main-image-container mb-3">
+            <div class="image-zoom-container">
+              <img src="@Model.Image()" alt="@Model.Name" class="img-fluid main-image drift-zoom" id="main-product-image" data-zoom="@Model.Image()">
             </div>
-            @if (!string.IsNullOrEmpty(intro)) { <p class="lead">@intro</p> }
+          </div>
+          @if (variant is not null)
+          {
+            <div class="product-thumbnails">
+              <div class="swiper product-thumbnails-slider init-swiper">
+                <script type="application/json" class="swiper-config">
+                  { "loop": false, "speed": 400, "slidesPerView": 4, "spaceBetween": 10,
+                    "breakpoints": { "320": { "slidesPerView": 3 }, "576": { "slidesPerView": 4 } } }
+                </script>
+                <div class="swiper-wrapper">
+                  <div class="swiper-slide thumbnail-item active" data-image="@Model.Image()"><img src="@Model.Image()" alt="@Model.Name" class="img-fluid"></div>
+                  <div class="swiper-slide thumbnail-item" data-image="@variant"><img src="@variant" alt="@Model.Name worn" class="img-fluid"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
 
-            @if (isAdmin)
+      <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
+        <div class="product-info">
+          <div class="product-meta mb-2">
+            <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.CategoryID" class="product-category">@Model.Category.Name</a>
+          </div>
+
+          <h1 class="product-title">@Model.Name</h1>
+
+          <div class="product-price-container mb-4">
+            <span class="current-price">@Model.Price.Egp()</span>
+          </div>
+
+          @if (!string.IsNullOrEmpty(intro))
+          {
+            <div class="product-short-description mb-4"><p>@intro</p></div>
+          }
+
+          <div class="product-availability mb-4">
+            @if (!inStock)
             {
-                <p class="notice">You’re logged in as an admin. Use a customer account to shop.</p>
-            }
-            else if (inStock)
-            {
-                <form asp-controller="Cart" asp-action="Add" method="post" class="buy-box js-add-to-cart" id="buy-form">
-                    <input type="hidden" name="productId" value="@Model.ProductID" />
-                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                    <div class="stepper" data-stepper data-max="@Model.StockQty">
-                        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
-                        <input type="number" name="quantity" value="1" min="1" max="@Model.StockQty" aria-label="Quantity" />
-                        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-lg" data-cart-add>Add to cart</button>
-                    <button type="submit" class="btn btn-dark btn-lg" asp-controller="Orders" asp-action="BuyNow">Place order</button>
-                </form>
+              <i class="bi bi-x-circle-fill text-danger"></i><span>Out of stock</span>
             }
             else
             {
-                <p class="notice notice-out">This product is out of stock right now.</p>
+              <i class="bi bi-check-circle-fill text-success"></i><span>In Stock</span>
+              <span class="stock-count">(@Model.StockQty @(Model.StockQty == 1 ? "item" : "items") left)</span>
             }
+          </div>
 
+          @if (isAdmin)
+          {
+            <p class="se-note">You’re logged in as an admin. Use a customer account to shop.</p>
+          }
+          else if (inStock)
+          {
+            <form asp-controller="Cart" asp-action="Add" method="post" class="js-add-to-cart" id="buy-form">
+              <input type="hidden" name="productId" value="@Model.ProductID" />
+              <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+              <div class="product-quantity mb-4">
+                <h6 class="option-title">Quantity:</h6>
+                <div class="quantity-selector" data-max="@Model.StockQty">
+                  <button class="quantity-btn decrease" type="button" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+                  <input type="number" name="quantity" class="quantity-input" value="1" min="1" max="@Model.StockQty" aria-label="Quantity">
+                  <button class="quantity-btn increase" type="button" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+                </div>
+              </div>
+              <div class="product-actions">
+                <button type="submit" class="btn btn-primary add-to-cart-btn" data-cart-add>
+                  <i class="bi bi-cart-plus"></i> Add to Cart
+                </button>
+                <button type="submit" class="btn btn-outline-primary buy-now-btn" asp-controller="Orders" asp-action="BuyNow">
+                  <i class="bi bi-lightning-fill"></i> Place Order
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-5" data-aos="fade-up">
+      <div class="col-12">
+        <div class="product-details-tabs">
+          <ul class="nav nav-tabs" id="productTabs" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab" aria-controls="description" aria-selected="true">Description</button></li>
             @if (specs.Count > 0)
             {
-                <h2 class="h3">Specifications</h2>
-                <dl class="specs">
-                    @foreach (var (k, v) in specs)
-                    {
-                        <div><dt>@k</dt><dd>@v</dd></div>
-                    }
-                </dl>
+              <li class="nav-item" role="presentation"><button class="nav-link" id="specifications-tab" data-bs-toggle="tab" data-bs-target="#specifications" type="button" role="tab" aria-controls="specifications" aria-selected="false">Specifications</button></li>
             }
+          </ul>
+          <div class="tab-content" id="productTabsContent">
+            <div class="tab-pane fade show active" id="description" role="tabpanel" aria-labelledby="description-tab">
+              <div class="product-description">
+                <h4>Product Overview</h4>
+                <p>@(string.IsNullOrEmpty(intro) ? Model.Name : intro)</p>
+              </div>
+            </div>
+            @if (specs.Count > 0)
+            {
+              <div class="tab-pane fade" id="specifications" role="tabpanel" aria-labelledby="specifications-tab">
+                <div class="product-specifications">
+                  <div class="specs-group">
+                    <h4>Specifications</h4>
+                    <div class="specs-table">
+                      @foreach (var (k, v) in specs)
+                      {
+                        <div class="specs-row"><div class="specs-label">@k</div><div class="specs-value">@v</div></div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
         </div>
+      </div>
     </div>
+  </div>
 </section>

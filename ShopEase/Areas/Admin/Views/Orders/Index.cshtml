@@ -3,40 +3,40 @@
     ViewData["Title"] = "Orders";
     var highlight = ViewData["Highlight"] as int?;
 }
-<div class="admin-head"><h1>Orders</h1><p class="muted">@Model.Count order(s). Status can move forward one step at a time: Pending, Processing, Shipped, Delivered.</p></div>
+<div class="admin-head"><h1>Orders</h1><p class="text-muted mb-0">@Model.Count order(s). Status can move forward one step at a time: Pending, Processing, Shipped, Delivered.</p></div>
 
 @if (Model.Count == 0)
 {
-    <div class="empty"><h3>No orders yet</h3><p class="muted">Orders placed by customers appear here.</p></div>
+  <div class="se-empty"><i class="bi bi-receipt"></i><h3>No orders yet</h3><p class="text-muted">Orders placed by customers appear here.</p></div>
 }
 else
 {
-    <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th class="num">Total</th><th>Status</th><th>Change status</th></tr></thead>
-            <tbody>
-            @foreach (var o in Model)
-            {
-                <tr class="@(highlight == o.OrderID ? "row-flash" : "")">
-                    <td><strong>#@o.OrderID</strong><div class="muted small">@o.Items.Sum(i => i.Quantity) item(s)</div></td>
-                    <td>@o.Customer.Name<div class="muted small">@o.Customer.Email</div></td>
-                    <td>@o.OrderDate.ToLocalTime().ToString("d MMM yyyy, HH:mm")</td>
-                    <td class="num">@o.TotalAmount.Egp()</td>
-                    <td><span class="@ViewHelpers.StatusClass(o.Status)">@o.Status</span></td>
-                    <td>
-                        <form asp-action="UpdateStatus" asp-route-id="@o.OrderID" method="post" class="stock-form">
-                            <select name="newStatus" aria-label="New status for order @o.OrderID">
-                                @foreach (var s in OrderStatus.All)
-                                {
-                                    <option value="@s" selected="@(s == o.Status)">@s</option>
-                                }
-                            </select>
-                            <button class="btn btn-ghost btn-sm" type="submit">Update</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+  <div class="admin-card table-responsive">
+    <table class="table admin-table table-hover">
+      <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th class="num">Total</th><th>Status</th><th>Change status</th></tr></thead>
+      <tbody>
+      @foreach (var o in Model)
+      {
+        <tr class="@(highlight == o.OrderID ? "row-flash" : "")">
+          <td><strong>#@o.OrderID</strong><div class="text-muted small">@o.Items.Sum(i => i.Quantity) item(s)</div></td>
+          <td>@o.Customer.Name<div class="text-muted small">@o.Customer.Email</div></td>
+          <td>@o.OrderDate.ToLocalTime().ToString("d MMM yyyy, HH:mm")</td>
+          <td class="num">@o.TotalAmount.Egp()</td>
+          <td><span class="status-pill @ViewHelpers.StatusSlug(o.Status)">@o.Status</span></td>
+          <td>
+            <form asp-action="UpdateStatus" asp-route-id="@o.OrderID" method="post" class="stock-form">
+              <select name="newStatus" class="form-select form-select-sm" aria-label="New status for order @o.OrderID">
+                @foreach (var s in OrderStatus.All)
+                {
+                  <option value="@s" selected="@(s == o.Status)">@s</option>
+                }
+              </select>
+              <button class="btn btn-outline-primary btn-sm" type="submit">Update</button>
+            </form>
+          </td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
 }

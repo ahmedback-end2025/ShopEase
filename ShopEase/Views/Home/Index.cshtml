@@ -1,72 +1,139 @@
 @model HomeViewModel
-@{ ViewData["Title"] = "Shop"; }
+@{
+    ViewData["Title"] = "Shop";
+    var f0 = Model.Featured.ElementAtOrDefault(0);
+    var f1 = Model.Featured.ElementAtOrDefault(1);
+}
 
-<section class="hero">
-    <div class="hero-inner">
-        <div class="hero-copy">
-            <h1>Shop what’s worth having.</h1>
-            <p>Browse by category, search by name, and check out in a few clicks. Your cart is waiting wherever you left it.</p>
-            <div class="hero-actions">
-                <a class="btn btn-primary btn-lg" asp-controller="Products" asp-action="Index">Browse all products</a>
-                <a class="btn btn-ghost-light btn-lg" asp-controller="Categories" asp-action="Index">See categories</a>
-            </div>
+<section class="ecommerce-hero-1 hero section" id="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6 content-col" data-aos="fade-right" data-aos-delay="100">
+        <div class="content">
+          <h1>Discover Stylish <span>Fashion</span> For Every Season</h1>
+          <p>Browse by category, search by name, and check out in a few clicks. Your cart is waiting wherever you left it.</p>
+          <div class="hero-cta">
+            <a asp-controller="Products" asp-action="Index" class="btn btn-shop">Shop Now <i class="bi bi-arrow-right"></i></a>
+            <a asp-controller="Categories" asp-action="Index" class="btn btn-collection">Browse Categories</a>
+          </div>
         </div>
-        @if (Model.Featured.Count > 0)
-        {
-            <div class="fan" aria-label="Featured products">
-                @for (var i = 0; i < Model.Featured.Count; i++)
-                {
-                    var p = Model.Featured[i];
-                    <a class="fan-card fan-@i" asp-controller="Products" asp-action="Details" asp-route-id="@p.ProductID">
-                        <img src="@p.Image()" alt="" />
-                        <span class="fan-name">@p.Name</span>
-                        <span class="fan-price">@p.Price.Egp()</span>
-                    </a>
-                }
-            </div>
-        }
+      </div>
+
+      <div class="col-lg-6 image-col" data-aos="fade-left" data-aos-delay="200">
+        <div class="hero-image hero-photos">
+          <img src="~/img/hero/hero-man-coat.jpg" alt="Man wearing a grey wool coat and a beanie" class="photo-main">
+          <img src="~/img/hero/hero-man-jacket.jpg" alt="Man wearing a beige jacket and jeans" class="photo-second" data-aos="fade-up" data-aos-delay="350">
+          @if (f0 is not null)
+          {
+            <a asp-controller="Products" asp-action="Details" asp-route-id="@f0.ProductID" class="floating-product product-1" data-aos="fade-up" data-aos-delay="300">
+              <img src="@f0.Image()" alt="@f0.Name">
+              <div class="product-info">
+                <h4>@f0.Name</h4>
+                <span class="price">@f0.Price.Egp()</span>
+              </div>
+            </a>
+          }
+          @if (f1 is not null)
+          {
+            <a asp-controller="Products" asp-action="Details" asp-route-id="@f1.ProductID" class="floating-product product-2" data-aos="fade-up" data-aos-delay="400">
+              <img src="@f1.Image()" alt="@f1.Name">
+              <div class="product-info">
+                <h4>@f1.Name</h4>
+                <span class="price">@f1.Price.Egp()</span>
+              </div>
+            </a>
+          }
+        </div>
+      </div>
     </div>
+  </div>
 </section>
 
 @if (Model.Promos.Count > 0)
 {
-    <section class="page promo-row">
+  <section class="promo-strip section pb-0">
+    <div class="container" data-aos="fade-up">
+      <div class="row g-3">
         @foreach (var promo in Model.Promos.Take(2))
         {
-            <div class="promo">
-                <div>
-                    <strong>@(promo.DiscountPercent > 0 ? $"{promo.DiscountPercent:0.##}% off your order" : $"{promo.DiscountAmount.Egp()} off your order")</strong>
-                    <span>Valid until @promo.ExpiryDate.ToString("d MMM yyyy")</span>
-                </div>
-                <code class="promo-code" data-copy="@promo.Code" title="Click to copy">@promo.Code</code>
+          <div class="col-md-6">
+            <div class="promo-card">
+              <div>
+                <strong>@(promo.DiscountPercent > 0 ? $"{promo.DiscountPercent:0.##}% off your order" : $"{promo.DiscountAmount.Egp()} off your order")</strong>
+                <span>Valid until @promo.ExpiryDate.ToString("d MMM yyyy")</span>
+              </div>
+              <button type="button" class="promo-code" data-copy="@promo.Code" title="Click to copy">@promo.Code</button>
             </div>
+          </div>
         }
-    </section>
+      </div>
+    </div>
+  </section>
 }
 
-<section class="page">
-    <div class="section-head">
-        <h2>Featured categories</h2>
-        <a class="link" asp-controller="Categories" asp-action="Index">All categories</a>
-    </div>
-    <div class="category-grid">
+<section id="category-cards" class="category-cards section">
+  <div class="container section-title" data-aos="fade-up">
+    <h2>Featured Categories</h2>
+    <p>Pick a category to see what’s inside</p>
+  </div>
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+    <div class="category-slider swiper init-swiper">
+      <script type="application/json" class="swiper-config">
+        {
+          "loop": false,
+          "grabCursor": true,
+          "speed": 600,
+          "slidesPerView": "auto",
+          "spaceBetween": 20,
+          "navigation": { "nextEl": ".swiper-button-next", "prevEl": ".swiper-button-prev" },
+          "breakpoints": {
+            "320": { "slidesPerView": 2, "spaceBetween": 15 },
+            "576": { "slidesPerView": 3, "spaceBetween": 15 },
+            "768": { "slidesPerView": 4, "spaceBetween": 20 },
+            "992": { "slidesPerView": 5, "spaceBetween": 20 },
+            "1200": { "slidesPerView": 6, "spaceBetween": 20 }
+          }
+        }
+      </script>
+      <div class="swiper-wrapper">
         @foreach (var c in Model.Categories)
         {
-            <a class="category-card" asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID">
-                <span class="category-icon" aria-hidden="true">@ViewHelpers.CategoryIcon(c.Category.Name)</span>
-                <span class="category-name">@c.Category.Name</span>
-                <span class="category-count">@c.ProductCount @(c.ProductCount == 1 ? "product" : "products")</span>
-            </a>
+          <div class="swiper-slide">
+            <div class="category-card">
+              <div class="category-image">
+                <img src="@(c.ImageUrl ?? "/img/placeholder.svg")" alt="@c.Category.Name" class="img-fluid">
+              </div>
+              <h3 class="category-title">@c.Category.Name</h3>
+              <p class="category-count">@c.ProductCount @(c.ProductCount == 1 ? "Product" : "Products")</p>
+              <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID" class="stretched-link" aria-label="@c.Category.Name"></a>
+            </div>
+          </div>
         }
+      </div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
     </div>
+  </div>
 </section>
 
-<section class="page">
-    <div class="section-head">
-        <h2>Latest products</h2>
-        <a class="link" asp-controller="Products" asp-action="Index">View all</a>
+<section id="best-sellers" class="best-sellers section">
+  <div class="container section-title" data-aos="fade-up">
+    <h2>Latest Products</h2>
+    <p>Hover a product to see it worn</p>
+  </div>
+  <div class="container" data-aos="fade-up" data-aos-delay="100">
+    <div class="row gy-4">
+      @{ var delay = 100; }
+      @foreach (var p in Model.Latest)
+      {
+        <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="@delay">
+          <partial name="_ProductCard" model="p" />
+        </div>
+        delay = delay >= 250 ? 100 : delay + 50;
+      }
     </div>
-    <div class="product-grid">
-        @foreach (var p in Model.Latest) { <partial name="_ProductCard" model="p" /> }
+    <div class="text-center mt-5">
+      <a asp-controller="Products" asp-action="Index" class="btn btn-outline-primary btn-lg px-5">View all products</a>
     </div>
+  </div>
 </section>

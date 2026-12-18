@@ -3,42 +3,42 @@
     ViewData["Title"] = "Products & inventory";
     var highlight = ViewData["Highlight"] as int?;
 }
-<div class="admin-head row">
-    <div><h1>Products &amp; inventory</h1><p class="muted">@Model.Count product(s)</p></div>
-    <a class="btn btn-primary" href="/Admin/Products/Create">Add product</a>
+<div class="admin-head d-flex flex-wrap justify-content-between align-items-start gap-2">
+  <div><h1>Products &amp; inventory</h1><p class="text-muted mb-0">@Model.Count product(s)</p></div>
+  <a class="btn btn-primary" href="/Admin/Products/Create"><i class="bi bi-plus-lg me-1"></i>Add product</a>
 </div>
 
 @if (Model.Count == 0)
 {
-    <div class="empty"><h3>No products yet</h3><p class="muted">Add your first product to start selling.</p><a class="btn btn-primary" href="/Admin/Products/Create">Add product</a></div>
+  <div class="se-empty"><i class="bi bi-box-seam"></i><h3>No products yet</h3><p class="text-muted">Add your first product to start selling.</p><a class="btn btn-primary" href="/Admin/Products/Create">Add product</a></div>
 }
 else
 {
-    <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th>Stock</th><th class="actions-col">Actions</th></tr></thead>
-            <tbody>
-            @foreach (var p in Model)
-            {
-                <tr class="@(highlight == p.ProductID ? "row-flash" : "")" id="p@(p.ProductID)">
-                    <td><div class="cell-product"><img src="@p.Image()" alt="" /><span>@p.Name</span></div></td>
-                    <td>@p.Category.Name</td>
-                    <td class="num">@p.Price.Egp()</td>
-                    <td>
-                        <form asp-action="UpdateStock" asp-route-id="@p.ProductID" method="post" class="stock-form">
-                            <input type="number" name="newQty" min="0" value="@p.StockQty" aria-label="Stock quantity of @p.Name" />
-                            <button class="btn btn-ghost btn-sm" type="submit">Update</button>
-                        </form>
-                    </td>
-                    <td class="actions-col">
-                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@p.ProductID">Edit</a>
-                        <form asp-action="Delete" asp-route-id="@p.ProductID" method="post" class="inline-form" data-confirm="Delete “@p.Name”? This can’t be undone." data-confirm-title="Delete product?" data-confirm-ok="Delete">
-                            <button class="btn btn-danger-outline btn-sm" type="submit">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+  <div class="admin-card table-responsive">
+    <table class="table admin-table table-hover">
+      <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th>Stock</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      @foreach (var p in Model)
+      {
+        <tr class="@(highlight == p.ProductID ? "row-flash" : "")" id="p@(p.ProductID)">
+          <td><div class="cell-product"><img src="@p.Image()" alt=""><span>@p.Name</span></div></td>
+          <td>@p.Category.Name</td>
+          <td class="num">@p.Price.Egp()</td>
+          <td>
+            <form asp-action="UpdateStock" asp-route-id="@p.ProductID" method="post" class="stock-form">
+              <input type="number" name="newQty" min="0" value="@p.StockQty" class="form-control form-control-sm" aria-label="Stock quantity of @p.Name" />
+              <button class="btn btn-outline-primary btn-sm" type="submit">Update</button>
+            </form>
+          </td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@p.ProductID">Edit</a>
+            <form asp-action="Delete" asp-route-id="@p.ProductID" method="post" class="d-inline" data-confirm="Delete “@p.Name”? This can’t be undone." data-confirm-title="Delete product?" data-confirm-ok="Delete">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
 }

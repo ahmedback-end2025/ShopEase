@@ -1,33 +1,33 @@
 @model List<CategoryCard>
 @{ ViewData["Title"] = "Categories"; }
-<div class="admin-head row">
-    <div><h1>Categories</h1><p class="muted">@Model.Count categor@(Model.Count == 1 ? "y" : "ies")</p></div>
-    <a class="btn btn-primary" href="/Admin/Categories/Create">Add category</a>
+<div class="admin-head d-flex flex-wrap justify-content-between align-items-start gap-2">
+  <div><h1>Categories</h1><p class="text-muted mb-0">@Model.Count categor@(Model.Count == 1 ? "y" : "ies")</p></div>
+  <a class="btn btn-primary" href="/Admin/Categories/Create"><i class="bi bi-plus-lg me-1"></i>Add category</a>
 </div>
 @if (Model.Count == 0)
 {
-    <div class="empty"><h3>No categories yet</h3><a class="btn btn-primary" href="/Admin/Categories/Create">Add category</a></div>
+  <div class="se-empty"><i class="bi bi-grid"></i><h3>No categories yet</h3><a class="btn btn-primary" href="/Admin/Categories/Create">Add category</a></div>
 }
 else
 {
-    <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th>Name</th><th class="num">Products</th><th class="actions-col">Actions</th></tr></thead>
-            <tbody>
-            @foreach (var c in Model)
-            {
-                <tr>
-                    <td>@ViewHelpers.CategoryIcon(c.Category.Name) @c.Category.Name</td>
-                    <td class="num">@c.ProductCount</td>
-                    <td class="actions-col">
-                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@c.Category.CategoryID">Edit</a>
-                        <form asp-action="Delete" asp-route-id="@c.Category.CategoryID" method="post" class="inline-form" data-confirm="Delete the category “@c.Category.Name”?" data-confirm-title="Delete category?" data-confirm-ok="Delete">
-                            <button class="btn btn-danger-outline btn-sm" type="submit">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+  <div class="admin-card table-responsive">
+    <table class="table admin-table table-hover">
+      <thead><tr><th>Name</th><th class="num">Products</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      @foreach (var c in Model)
+      {
+        <tr>
+          <td class="fw-semibold">@c.Category.Name</td>
+          <td class="num">@c.ProductCount</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@c.Category.CategoryID">Edit</a>
+            <form asp-action="Delete" asp-route-id="@c.Category.CategoryID" method="post" class="d-inline" data-confirm="Delete the category “@c.Category.Name”?" data-confirm-title="Delete category?" data-confirm-ok="Delete">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
 }

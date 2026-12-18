@@ -2,27 +2,42 @@
 @{
     var isAdmin = User.IsInRole("Admin");
     var back = Context.Request.Path + Context.Request.QueryString;
+    var variant = Model.Variant();
+    var out_ = Model.StockQty <= 0;
 }
-<article class="product-card">
-    <a class="product-media" asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductID" tabindex="-1" aria-hidden="true">
-        <img src="@Model.Image()" alt="" loading="lazy" />
-        @if (Model.StockQty <= 0) { <span class="media-flag">Sold out</span> }
+<div class="product-card">
+  <div class="product-image">
+    <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductID" class="d-block" aria-label="@Model.Name">
+      <img src="@Model.Image()" class="img-fluid default-image" alt="@Model.Name" loading="lazy">
+      @if (variant is not null)
+      {
+        <img src="@variant" class="img-fluid hover-image" alt="@Model.Name worn" loading="lazy">
+      }
     </a>
-    <div class="product-body">
-        <span class="product-cat">@Model.Category?.Name</span>
-        <h3 class="product-name"><a asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductID">@Model.Name</a></h3>
-        <div class="product-meta">
-            <span class="price">@Model.Price.Egp()</span>
-            <span class="@ViewHelpers.StockClass(Model.StockQty)">@ViewHelpers.StockLabel(Model.StockQty)</span>
-        </div>
-        @if (!isAdmin)
-        {
-            <form asp-controller="Cart" asp-action="Add" method="post" class="js-add-to-cart">
-                <input type="hidden" name="productId" value="@Model.ProductID" />
-                <input type="hidden" name="quantity" value="1" />
-                <input type="hidden" name="returnUrl" value="@back" />
-                <button type="submit" class="btn btn-primary btn-block" data-cart-add disabled="@(Model.StockQty <= 0)">@(Model.StockQty <= 0 ? "Out of stock" : "Add to cart")</button>
-            </form>
-        }
+    @if (out_ || Model.StockQty <= 5)
+    {
+      <div class="product-tags">
+        @if (out_) { <span class="badge bg-sold-out">Sold out</span> }
+        else { <span class="badge bg-sale">Only @Model.StockQty left</span> }
+      </div>
+    }
+  </div>
+  <div class="product-info">
+    <span class="product-card-category">@Model.Category?.Name</span>
+    <h3 class="product-title"><a asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductID">@Model.Name</a></h3>
+    <div class="product-price">
+      <span class="current-price">@Model.Price.Egp()</span>
     </div>
-</article>
+    @if (!isAdmin)
+    {
+      <form asp-controller="Cart" asp-action="Add" method="post" class="js-add-to-cart">
+        <input type="hidden" name="productId" value="@Model.ProductID" />
+        <input type="hidden" name="quantity" value="1" />
+        <input type="hidden" name="returnUrl" value="@back" />
+        <button type="submit" class="btn btn-add-to-cart @(out_ ? "btn-disabled" : "")" data-cart-add disabled="@out_">
+          <i class="bi bi-bag-plus me-2"></i>@(out_ ? "Out of stock" : "Add to Cart")
+        </button>
+      </form>
+    }
+  </div>
+</div>

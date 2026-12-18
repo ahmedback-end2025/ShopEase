@@ -1,18 +1,23 @@
 @{
     var ok = ViewData["Confirmed"] is true;
     ViewData["Title"] = ok ? "Email confirmed" : "Link not valid";
+    ViewData["Heading"] = ok ? "Email confirmed" : "Link not valid";
 }
-<section class="page narrow center">
+<partial name="_PageTitle" />
+<section class="section">
+  <div class="container text-center" style="max-width:640px" data-aos="fade-up">
     @if (ok)
     {
-        <div class="big-check" aria-hidden="true">✓</div>
-        <h1>Email confirmed</h1>
-        <p class="muted">Thanks! Your email address is confirmed.</p>
+      <div class="se-big-icon text-success"><i class="bi bi-check-circle-fill"></i></div>
+      <h2>Email confirmed</h2>
+      <p class="text-muted">Thanks! Your email address is confirmed.</p>
     }
     else
     {
-        <h1>This link isn’t valid</h1>
-        <p class="muted">It may have expired or been changed. Register again or contact support.</p>
+      <div class="se-big-icon text-danger"><i class="bi bi-x-circle-fill"></i></div>
+      <h2>This link isn’t valid</h2>
+      <p class="text-muted">It may have expired or been changed. Register again or contact support.</p>
     }
     <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Go to the shop</a>
+  </div>
 </section>

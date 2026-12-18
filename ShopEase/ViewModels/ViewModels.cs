@@ -8,6 +8,8 @@ public class CategoryCard
 {
     public Category Category { get; set; } = null!;
     public int ProductCount { get; set; }
+    /// <summary>Picture of the first product in the category (used by the category cards).</summary>
+    public string? ImageUrl { get; set; }
 }
 
 public class HomeViewModel
