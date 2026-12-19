@@ -5,7 +5,7 @@
     var variant = Model.Variant();
     var out_ = Model.StockQty <= 0;
 }
-<div class="product-card">
+<div class="product-card @(variant is null ? "no-variant" : "")">
   <div class="product-image">
     <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.ProductID" class="d-block" aria-label="@Model.Name">
       <img src="@Model.Image()" class="img-fluid default-image" alt="@Model.Name" loading="lazy">

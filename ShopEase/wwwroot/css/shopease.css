@@ -155,3 +155,43 @@
 /* keep money on one line in the cart */
 .cart .cart-items .cart-item .price-tag .current-price,
 .cart .cart-items .cart-item .item-total { white-space: nowrap; }
+
+
+/* =====================================================================
+   Pictures with no second picture: they grow and pop out of their box.
+   Cards that DO have a second picture (worn photo) keep the theme's swap.
+   ===================================================================== */
+
+/* category cards: the whole card is one link; it sinks when pressed */
+.category-cards a.category-card { color: var(--default-color); text-decoration: none; cursor: pointer; position: relative; }
+.category-cards a.category-card:hover { z-index: 5; box-shadow: 0 14px 30px -12px rgba(45, 70, 94, .35); }
+.category-cards .category-card .category-image img {
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), filter .35s ease;
+}
+.category-cards .category-card:hover .category-image img {
+  transform: scale(1.24) translateY(-10px);
+  filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .26)) brightness(1.03);
+}
+.category-cards a.category-card:active { transform: scale(.95); box-shadow: inset 0 3px 10px rgba(0, 0, 0, .12); transition-duration: .08s; }
+.category-cards a.category-card:active .category-image img { transform: scale(1.12) translateY(4px); filter: none; transition-duration: .08s; }
+.category-cards .category-slider { padding-top: 22px; padding-bottom: 10px; }
+.category-cards .swiper-slide:hover, .category-cards [data-aos]:has(a.category-card:hover) { z-index: 6; position: relative; }
+
+/* product cards without a worn photo: scale up and leave the picture box */
+.best-sellers .product-card.no-variant .product-image { overflow: visible; border-radius: 8px 8px 0 0; }
+.best-sellers .product-card.no-variant .product-image .default-image {
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), filter .35s ease;
+}
+.best-sellers .product-card.no-variant:hover { overflow: visible; z-index: 6; }
+.best-sellers .product-card.no-variant:hover .product-image .default-image {
+  opacity: 1;                                   /* keep it visible (the theme fades the first picture out) */
+  transform: scale(1.15) translateY(-3%);
+  filter: drop-shadow(0 16px 16px rgba(0, 0, 0, .28));
+}
+.best-sellers [data-aos]:has(.product-card.no-variant:hover) { position: relative; z-index: 7; }
+.best-sellers .product-card .product-image a:active img { transform: scale(.94); transition-duration: .08s; }
+.best-sellers .product-card.no-variant .product-image a:active .default-image { transform: scale(1.05); }
+@media (prefers-reduced-motion: reduce) {
+  .category-cards .category-card .category-image img,
+  .best-sellers .product-card.no-variant .product-image .default-image { transition: none; }
+}

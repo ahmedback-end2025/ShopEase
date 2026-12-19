@@ -17,14 +17,13 @@
         @foreach (var c in Model)
         {
           <div class="col-6 col-md-4 col-lg-3">
-            <div class="category-card">
+            <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID" class="category-card" aria-label="@c.Category.Name: @c.ProductCount @(c.ProductCount == 1 ? "product" : "products")">
               <div class="category-image">
                 <img src="@(c.ImageUrl ?? "/img/placeholder.svg")" alt="@c.Category.Name" class="img-fluid" loading="lazy">
               </div>
               <h3 class="category-title">@c.Category.Name</h3>
               <p class="category-count">@c.ProductCount @(c.ProductCount == 1 ? "Product" : "Products")</p>
-              <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Category.CategoryID" class="stretched-link" aria-label="@c.Category.Name"></a>
-            </div>
+            </a>
           </div>
         }
       </div>
